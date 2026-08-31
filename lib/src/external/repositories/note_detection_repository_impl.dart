@@ -9,13 +9,18 @@ import '../services/pitch_class_mapper.dart';
 import '../services/pitch_detector.dart';
 import '../services/violin_open_string_locator.dart';
 
-class NoteDetectionRepositoryImpl implements NoteDetectionRepository {
+class Store {
+  late List<data.Complex> values = [];
+  late List<double> lastSpectrum = List.empty();
+}
+
+class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   final PitchDetector pitchDetector;
   final PitchClassMapper pitchClassMapper;
   final ViolinOpenStringLocator openStringLocator;
   final DetectionConfigProvider detectionConfigProvider;
 
-  const NoteDetectionRepositoryImpl(
+  const AudioProcessingRepositoryImpl(
     this.pitchDetector,
     this.pitchClassMapper,
     this.openStringLocator,

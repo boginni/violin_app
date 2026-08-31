@@ -58,8 +58,6 @@ class TunerListeningComponent extends StatelessWidget {
       final take = values.take(sampleLength).toList();
       store.values = values.sublist(sampleLength);
 
-      // Hann window: taper the block's edges towards zero so the FFT sees
-      // something closer to a periodic signal instead of an abrupt cutoff.
       final windowed = [
         for (int i = 0; i < take.length; i++)
           take[i] * (0.5 - 0.5 * cos(2 * pi * i / (take.length - 1))),
@@ -98,7 +96,7 @@ class TunerListeningComponent extends StatelessWidget {
           children: [
             Container(
               width: width.clamp(0, pageWidth),
-              height: 2,
+              height: 1,
               color: Colors.red,
             ),
           ],

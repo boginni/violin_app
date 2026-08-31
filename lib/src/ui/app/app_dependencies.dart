@@ -79,8 +79,8 @@ class AppDependencies {
 
     i.registerFactory(ViolinOpenStringLocator.new);
 
-    i.registerFactory<NoteDetectionRepository>(
-      () => NoteDetectionRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
+    i.registerFactory<AudioProcessingRepository>(
+      () => AudioProcessingRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
     );
   }
 

@@ -1,8 +1,10 @@
 class DetectionConfigEntity {
   const DetectionConfigEntity({
-    this.minFrequency = 180,
+    this.minFrequency = 100,
     this.maxFrequency = 3500,
     this.silenceRmsThreshold = 0.02,
+    this.sampleSize = 4096,
+    this.maxMagnitude,
   });
 
   final double minFrequency;
@@ -10,6 +12,10 @@ class DetectionConfigEntity {
   final double maxFrequency;
 
   final double silenceRmsThreshold;
+
+  final int sampleSize;
+
+  final double? maxMagnitude;
 
   DetectionConfigEntity copyWith({
     double? minFrequency,

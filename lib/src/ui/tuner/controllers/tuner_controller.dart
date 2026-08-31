@@ -10,7 +10,7 @@ import 'tuner_store.dart';
 
 class TunerController {
   final MicrophoneRepository microphoneRepository;
-  final NoteDetectionRepository noteDetectionRepository;
+  final AudioProcessingRepository noteDetectionRepository;
   final TunerStore store;
 
   TunerController(
