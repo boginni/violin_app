@@ -1,6 +1,7 @@
-import 'package:audio_visualizer/audio_visualizer.dart';
-import 'package:audio_visualizer/utils.dart';
-import 'package:audio_visualizer/visualizers/bar_visualizer.dart';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:data/data.dart' as data;
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
@@ -9,6 +10,12 @@ import '../../../domain/dto/entities/microphone_capture_entity.dart';
 import '../../app/extensions/context_extensions.dart';
 import '../pitch_class_label.dart';
 
+class Store {
+  late List<data.Complex> values = [];
+  late List<double> lastSpectrum = List.filled(4096, 0);
+}
+
+final store = Store();
 
 class TunerListeningComponent extends StatelessWidget {
   const TunerListeningComponent({
@@ -18,12 +25,8 @@ class TunerListeningComponent extends StatelessWidget {
     required this.onStop,
   });
 
-  /// The most recently captured audio window, or `null` until the first
-  /// one arrives. Unused for now — kept here so a future waveform/noise
-  /// chart doesn't need this widget's signature to change again.
   final MicrophoneCaptureEntity? capture;
 
-  /// Every note detected in [capture] — empty when nothing was detected.
   final List<DetectedNoteEntity> notes;
 
   final VoidCallback onStop;
@@ -32,14 +35,49 @@ class TunerListeningComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentNote = notes.isEmpty ? null : notes.first;
 
+    final capture = this.capture;
 
-    final visualizer = PCMVisualizer();
     if (capture == null) {
-      visualizer.reset();
-    } else {
-      visualizer.feed(capture!.samples);
+      return Offstage();
     }
 
+    final bytes = ByteData.sublistView(capture.samples);
+
+    final decodedValues = [
+      for (int i = 0; i < bytes.lengthInBytes; i += 2)
+        data.Complex(bytes.getInt16(i, Endian.little), 0),
+    ];
+
+    store.values.addAll(decodedValues);
+
+    final values = store.values;
+
+    final sampleLength = 4096;
+
+    if (values.length >= sampleLength) {
+      final take = values.take(sampleLength);
+      store.values = values.sublist(sampleLength);
+      store.lastSpectrum = data
+          .fft(take.toList())
+          .map(
+            (e) => sqrt(pow(e.a, 2) + pow(e.b, 2)),
+          )
+          .toList();
+    }
+
+    final relation = (capture.sampleRate / sampleLength);
+
+    return ListView.builder(
+      itemCount: store.lastSpectrum.length,
+      itemBuilder: (context, index) {
+        final hz = relation * index;
+        final value = store.lastSpectrum[index];
+
+        return Text(
+          '$index: ${hz.toStringAsFixed(1)} : ${value.toStringAsFixed(2)}',
+        );
+      },
+    );
 
     return Padding(
       padding: const .all(24),
@@ -55,19 +93,6 @@ class TunerListeningComponent extends StatelessWidget {
                       textAlign: .center,
                     )
                   : _NoteDetailsComponent(note: currentNote),
-            ),
-          ),
-
-          SizedBox(
-            width: double.infinity,
-            height: 200,
-            child: BarVisualizer(
-              input: visualizer.value.waveform
-                  .take(400)
-                  .toList(),
-              backgroundColor: Colors.transparent,
-              color: Colors.red,
-              gap: 2,
             ),
           ),
 

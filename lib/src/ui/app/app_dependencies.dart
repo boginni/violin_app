@@ -8,7 +8,7 @@ import '../../domain/repositories/note_detection_repository.dart';
 import '../../domain/repositories/shorten_url_repository.dart';
 import '../../external/datasources/device_runtime_datasource.dart';
 import '../../external/datasources/microphone_datasource.dart';
-import '../../external/datasources/microphone_recorder.dart';
+import '../../external/wrapper/microphone_recorder.dart';
 import '../../external/datasources/shorten_url_datasource.dart';
 import '../../external/interceptors/dio_failure_handling_interceptor.dart';
 import '../../external/provider/detection_config_provider.dart';
@@ -61,7 +61,7 @@ class AppDependencies {
       () => ShortenUrlRepositoryImpl(i.get()),
     );
 
-    i.registerSingleton(MicrophoneRecorder(AudioRecorder()));
+    i.registerSingleton(RecorderWrapper(AudioRecorder()));
 
     i.registerFactory(() => MicrophoneDatasource(i.get()));
 
@@ -82,8 +82,6 @@ class AppDependencies {
     i.registerFactory<NoteDetectionRepository>(
       () => NoteDetectionRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
     );
-
-    // --
   }
 
   static void restart() {

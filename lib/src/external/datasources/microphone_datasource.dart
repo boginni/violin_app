@@ -1,16 +1,14 @@
-import 'dart:typed_data';
-
 import 'package:record/record.dart';
 import 'package:violin_app/src/domain/dto/entities/microphone_capture_entity.dart';
 
 import '../../domain/dto/entities/microphone_device_entity.dart';
 import '../architecture/microphone_failures.dart';
-import 'microphone_recorder.dart';
+import '../wrapper/microphone_recorder.dart';
 
 class MicrophoneDatasource {
   const MicrophoneDatasource(this._recorder);
 
-  final MicrophoneRecorder _recorder;
+  final RecorderWrapper _recorder;
 
   static const int sampleRate = 44100;
 

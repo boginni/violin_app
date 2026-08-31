@@ -5,8 +5,8 @@ import 'package:record/record.dart';
 
 import '../../domain/dto/entities/microphone_device_entity.dart';
 
-class MicrophoneRecorder {
-  MicrophoneRecorder(this._recorder);
+class RecorderWrapper {
+  RecorderWrapper(this._recorder);
 
   final AudioRecorder _recorder;
 
