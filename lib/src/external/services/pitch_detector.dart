@@ -1,30 +1,18 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-/// Estimates the fundamental frequency of a PCM16 mono audio window using
-/// normalized autocorrelation with parabolic interpolation of the peak.
+import '../../domain/dto/entities/detection_config_entity.dart';
+
 class PitchDetector {
-  const PitchDetector({
-    this.minFrequency = 180,
-    this.maxFrequency = 3500,
-    this.silenceRmsThreshold = 0.02,
-  });
+  const PitchDetector();
 
-  /// Lowest frequency to search for, in Hz. Just below the violin's open
-  /// G string (~196Hz) to tolerate slightly flat tuning.
-  final double minFrequency;
+  double? detectFrequency(
+    Uint8List bytes,
+    int sampleRate,
+    DetectionConfigEntity config,
+  ) {
+    final samples = _decodePcm16(bytes);
 
-  /// Highest frequency to search for, in Hz. Comfortably above the violin's
-  /// practical upper range.
-  final double maxFrequency;
-
-  /// Windows whose root-mean-square amplitude falls below this (on a 0-1
-  /// scale) are treated as silence rather than analyzed.
-  final double silenceRmsThreshold;
-
-  /// Returns the estimated frequency in Hz, or `null` if [samples] is too
-  /// quiet to contain a reliable pitch.
-  double? detectFrequency(Int16List samples, int sampleRate) {
     if (samples.isEmpty) {
       return null;
     }
@@ -40,17 +28,39 @@ class PitchDetector {
 
     final rms = sqrt(sumSquares / samples.length);
 
-    if (rms < silenceRmsThreshold) {
+    if (rms < config.silenceRmsThreshold) {
       return null;
     }
 
-    return _autocorrelate(normalized, sampleRate);
+    return _autocorrelate(normalized, sampleRate, config);
   }
 
-  double? _autocorrelate(Float64List samples, int sampleRate) {
+  Int16List _decodePcm16(Uint8List bytes) {
+    final sampleCount = bytes.length ~/ 2;
+    final byteData = ByteData.sublistView(bytes);
+    final samples = Int16List(sampleCount);
+
+    for (var i = 0; i < sampleCount; i++) {
+      samples[i] = byteData.getInt16(i * 2, Endian.little);
+    }
+
+    return samples;
+  }
+
+  double? _autocorrelate(
+    Float64List samples,
+    int sampleRate,
+    DetectionConfigEntity config,
+  ) {
     final size = samples.length;
-    final minLag = (sampleRate / maxFrequency).floor().clamp(1, size - 2);
-    final maxLag = (sampleRate / minFrequency).ceil().clamp(minLag + 1, size - 2);
+    final minLag = (sampleRate / config.maxFrequency).floor().clamp(
+      1,
+      size - 2,
+    );
+    final maxLag = (sampleRate / config.minFrequency).ceil().clamp(
+      minLag + 1,
+      size - 2,
+    );
 
     final correlations = Float64List(maxLag + 2);
     var bestLag = -1;
@@ -80,8 +90,6 @@ class PitchDetector {
     return sampleRate / refinedLag;
   }
 
-  /// Fits a parabola through the peak correlation and its neighbors to
-  /// estimate the true peak lag beyond single-sample resolution.
   double _refineLag(Float64List correlations, int lag) {
     final before = correlations[lag - 1];
     final at = correlations[lag];

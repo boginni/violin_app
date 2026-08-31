@@ -4,11 +4,6 @@ import 'package:violin_l10n/violin_l10n.dart';
 import '../../domain/dto/entities/pitch_class.dart';
 import '../../domain/dto/entities/violin_open_string.dart';
 
-/// Resolves a [PitchClass] to its localized display name — Western letter
-/// names in English, solfège in Portuguese — the same way any other
-/// user-facing string is localized in this app. Keeping this out of the
-/// domain/pitch-analysis pipeline is what lets a different naming scheme be
-/// added later by touching only l10n, not the note-detection logic.
 extension PitchClassLabel on PitchClass {
   String label(BuildContext context) => switch (this) {
     PitchClass.c => context.l10n.pitch_class_c,

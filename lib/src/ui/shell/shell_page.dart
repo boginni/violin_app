@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:violin_app/src/ui/tuner/pages/tuner_page.dart';
 
-import '../home/pages/home_page.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 

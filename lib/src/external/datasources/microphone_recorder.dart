@@ -1,33 +1,92 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:record/record.dart';
 
-/// Thin wrapper around [AudioRecorder] that also keeps track of the stream
-/// returned by the last [start] call, so callers can read the currently
-/// active recording stream (e.g. after a rebuild) without holding onto it
-/// themselves.
+import '../../domain/dto/entities/microphone_device_entity.dart';
+
 class MicrophoneRecorder {
   MicrophoneRecorder(this._recorder);
 
   final AudioRecorder _recorder;
 
-  Stream<Uint8List>? _currentStream;
+  StreamController<Uint8List>? _captureController;
+  StreamSubscription<Uint8List>? _rawSubscription;
+  RecordConfig? _activeConfig;
+  MicrophoneDeviceEntity? _selectedDevice;
 
-  /// The stream produced by the most recent [start] call, or `null` if no
-  /// recording is currently active.
-  Stream<Uint8List>? getCurrentStream() => _currentStream;
+  Stream<Uint8List>? getCurrentStream() => _captureController?.stream;
 
   Future<bool> hasPermission() => _recorder.hasPermission();
 
-  Future<Stream<Uint8List>> start(RecordConfig config) async {
-    final stream = await _recorder.startStream(config);
-    _currentStream = stream;
+  Future<List<MicrophoneDeviceEntity>> listInputDevices() async {
+    final devices = await _recorder.listInputDevices();
 
-    return stream;
+    return devices
+        .map(
+          (device) =>
+              MicrophoneDeviceEntity(id: device.id, label: device.label),
+        )
+        .toList();
+  }
+
+  Future<void> selectDevice(MicrophoneDeviceEntity? device) async {
+    _selectedDevice = device;
+
+    if (_captureController != null) {
+      await _rawSubscription?.cancel();
+      await _recorder.stop();
+      await _beginRecording();
+    }
+  }
+
+  Future<Stream<Uint8List>> start(RecordConfig config) async {
+    await _rawSubscription?.cancel();
+    await _captureController?.close();
+
+    _activeConfig = config;
+    _captureController = StreamController<Uint8List>.broadcast();
+
+    await _beginRecording();
+
+    return _captureController!.stream;
+  }
+
+  Future<void> _beginRecording() async {
+    final controller = _captureController;
+    final config = _activeConfig;
+
+    if (controller == null || config == null) {
+      return;
+    }
+
+    final effectiveConfig = _selectedDevice == null
+        ? config
+        : config.copyWith(
+            device: (
+              value: InputDevice(
+                id: _selectedDevice!.id,
+                label: _selectedDevice!.label,
+              ),
+            ),
+          );
+
+    final stream = await _recorder.startStream(effectiveConfig);
+
+    _rawSubscription = stream.listen(
+      controller.add,
+      onError: controller.addError,
+    );
   }
 
   Future<void> stop() async {
+    await _rawSubscription?.cancel();
+    _rawSubscription = null;
+
     await _recorder.stop();
-    _currentStream = null;
+
+    await _captureController?.close();
+    _captureController = null;
+    _activeConfig = null;
   }
 }

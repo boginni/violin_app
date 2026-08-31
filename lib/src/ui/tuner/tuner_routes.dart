@@ -30,6 +30,7 @@ class TunerRoute extends AppRoute {
 
   late final controller = TunerController(
     AppDependencies.get(),
+    AppDependencies.get(),
     store: store,
   );
 

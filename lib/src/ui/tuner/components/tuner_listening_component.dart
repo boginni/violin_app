@@ -1,23 +1,45 @@
+import 'package:audio_visualizer/audio_visualizer.dart';
+import 'package:audio_visualizer/utils.dart';
+import 'package:audio_visualizer/visualizers/bar_visualizer.dart';
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
 import '../../../domain/dto/entities/detected_note_entity.dart';
+import '../../../domain/dto/entities/microphone_capture_entity.dart';
 import '../../app/extensions/context_extensions.dart';
 import '../pitch_class_label.dart';
+
 
 class TunerListeningComponent extends StatelessWidget {
   const TunerListeningComponent({
     super.key,
-    required this.note,
+    required this.capture,
+    required this.notes,
     required this.onStop,
   });
 
-  final DetectedNoteEntity? note;
+  /// The most recently captured audio window, or `null` until the first
+  /// one arrives. Unused for now — kept here so a future waveform/noise
+  /// chart doesn't need this widget's signature to change again.
+  final MicrophoneCaptureEntity? capture;
+
+  /// Every note detected in [capture] — empty when nothing was detected.
+  final List<DetectedNoteEntity> notes;
+
   final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
-    final currentNote = note;
+    final currentNote = notes.isEmpty ? null : notes.first;
+
+
+    final visualizer = PCMVisualizer();
+    if (capture == null) {
+      visualizer.reset();
+    } else {
+      visualizer.feed(capture!.samples);
+    }
+
 
     return Padding(
       padding: const .all(24),
@@ -35,6 +57,20 @@ class TunerListeningComponent extends StatelessWidget {
                   : _NoteDetailsComponent(note: currentNote),
             ),
           ),
+
+          SizedBox(
+            width: double.infinity,
+            height: 200,
+            child: BarVisualizer(
+              input: visualizer.value.waveform
+                  .take(400)
+                  .toList(),
+              backgroundColor: Colors.transparent,
+              color: Colors.red,
+              gap: 2,
+            ),
+          ),
+
           OutlinedButton.icon(
             onPressed: onStop,
             icon: const Icon(Icons.stop),

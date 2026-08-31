@@ -1,7 +1,6 @@
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:violin_app/src/ui/tuner/controllers/tuner_store.dart';
-import 'package:violin_app/src/ui/tuner/tuner_routes.dart';
 
 import '../app/app_dependencies.dart';
 import '../home/controllers/home_controller.dart';
@@ -41,6 +40,7 @@ class ShellRoute extends AppRoute {
     appController: AppDependencies.get(),
     store: store,
     tunerController: TunerController(
+      AppDependencies.get(),
       AppDependencies.get(),
       store: tunerStore,
     ),

@@ -52,10 +52,12 @@ class _TunerPageState extends State<TunerPage> {
             TunerStoreIdleState() => TunerIdleComponent(
               onStart: controller.start,
             ),
-            TunerStoreListeningState(:final note) => TunerListeningComponent(
-              note: note,
-              onStop: controller.stop,
-            ),
+            TunerStoreListeningState(:final capture, :final notes) =>
+              TunerListeningComponent(
+                capture: capture,
+                notes: notes,
+                onStop: controller.stop,
+              ),
             TunerStoreFailureState(:final failure) => TunerFailureComponent(
               message: failureToString(failure),
               onRetry: controller.start,

@@ -4,6 +4,7 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/dto/entities/detected_note_entity.dart';
+import '../../../domain/dto/entities/microphone_capture_entity.dart';
 
 class TunerStore extends ChangeNotifier
     implements ValueListenable<TunerStoreState> {
@@ -11,7 +12,7 @@ class TunerStore extends ChangeNotifier
 
   TunerStoreState get state => _state;
 
-  StreamSubscription<void>? subscription;
+  StreamSubscription<MicrophoneCaptureEntity>? subscription;
 
   set state(TunerStoreState value) {
     _state = value;
@@ -27,8 +28,10 @@ sealed class TunerStoreState {
 
   factory TunerStoreState.idle() = TunerStoreIdleState;
 
-  factory TunerStoreState.listening(DetectedNoteEntity? note) =
-      TunerStoreListeningState;
+  factory TunerStoreState.listening(
+    MicrophoneCaptureEntity? capture,
+    List<DetectedNoteEntity> notes,
+  ) = TunerStoreListeningState;
 
   factory TunerStoreState.failure(Failure failure) = TunerStoreFailureState;
 }
@@ -38,9 +41,11 @@ class TunerStoreIdleState extends TunerStoreState {
 }
 
 class TunerStoreListeningState extends TunerStoreState {
-  const TunerStoreListeningState(this.note);
+  const TunerStoreListeningState(this.capture, this.notes);
 
-  final DetectedNoteEntity? note;
+  final MicrophoneCaptureEntity? capture;
+
+  final List<DetectedNoteEntity> notes;
 }
 
 class TunerStoreFailureState extends TunerStoreState {

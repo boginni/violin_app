@@ -16,10 +16,6 @@ class MappedPitch {
   final double centsOffset;
 }
 
-/// Maps a measured frequency to the nearest pitch class and octave on the
-/// equal-tempered chromatic scale (A4 = 440Hz). Not specific to any
-/// instrument — unlike a lookup table of note names, this only ever
-/// produces the abstract [PitchClass] value.
 class PitchClassMapper {
   const PitchClassMapper();
 
