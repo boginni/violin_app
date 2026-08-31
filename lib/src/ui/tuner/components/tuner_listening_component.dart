@@ -55,10 +55,18 @@ class TunerListeningComponent extends StatelessWidget {
     final sampleLength = 4096;
 
     if (values.length >= sampleLength) {
-      final take = values.take(sampleLength);
+      final take = values.take(sampleLength).toList();
       store.values = values.sublist(sampleLength);
+
+      // Hann window: taper the block's edges towards zero so the FFT sees
+      // something closer to a periodic signal instead of an abrupt cutoff.
+      final windowed = [
+        for (int i = 0; i < take.length; i++)
+          take[i] * (0.5 - 0.5 * cos(2 * pi * i / (take.length - 1))),
+      ];
+
       store.lastSpectrum = data
-          .fft(take.toList())
+          .fft(windowed)
           .take(sampleLength ~/ 2 + 1)
           .map(
             (e) => sqrt(pow(e.a, 2) + pow(e.b, 2)) / sampleLength,
@@ -68,11 +76,14 @@ class TunerListeningComponent extends StatelessWidget {
 
     final relation = (capture.sampleRate / sampleLength);
 
-    final maxValue = store.lastSpectrum.fold(
-      1.0,
-      (previousValue, element) =>
-          previousValue > element ? previousValue : element,
-    );
+    // final maxValue = store.lastSpectrum.fold(
+    //   1.0,
+    //   (previousValue, element) =>
+    //       previousValue > element ? previousValue : element,
+    // );
+    // final
+
+    final pageWidth = MediaQuery.sizeOf(context).width;
 
     return ListView.builder(
       itemCount: store.lastSpectrum.length,
@@ -80,18 +91,13 @@ class TunerListeningComponent extends StatelessWidget {
         final hz = relation * index;
         final value = store.lastSpectrum[index];
 
+        final width = pageWidth * (value / 1000.0);
+
         return Row(
+          mainAxisAlignment: .center,
           children: [
-            Expanded(
-              child: SizedBox(),
-            ),
-            // Expanded(
-            //   child: Text(
-            //     '$index: ${hz.toStringAsFixed(1)} : ${value.toStringAsFixed(2)}',
-            //   ),
-            // ),
             Container(
-              width: 200 + 200 * (value / maxValue),
+              width: width.clamp(0, pageWidth),
               height: 2,
               color: Colors.red,
             ),
