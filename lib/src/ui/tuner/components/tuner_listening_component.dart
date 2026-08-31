@@ -12,7 +12,7 @@ import '../pitch_class_label.dart';
 
 class Store {
   late List<data.Complex> values = [];
-  late List<double> lastSpectrum = List.filled(4096, 0);
+  late List<double> lastSpectrum = List.empty();
 }
 
 final store = Store();
@@ -59,13 +59,20 @@ class TunerListeningComponent extends StatelessWidget {
       store.values = values.sublist(sampleLength);
       store.lastSpectrum = data
           .fft(take.toList())
+          .take(sampleLength ~/ 2 + 1)
           .map(
-            (e) => sqrt(pow(e.a, 2) + pow(e.b, 2)),
+            (e) => sqrt(pow(e.a, 2) + pow(e.b, 2)) / sampleLength,
           )
           .toList();
     }
 
     final relation = (capture.sampleRate / sampleLength);
+
+    final maxValue = store.lastSpectrum.fold(
+      1.0,
+      (previousValue, element) =>
+          previousValue > element ? previousValue : element,
+    );
 
     return ListView.builder(
       itemCount: store.lastSpectrum.length,
@@ -73,8 +80,22 @@ class TunerListeningComponent extends StatelessWidget {
         final hz = relation * index;
         final value = store.lastSpectrum[index];
 
-        return Text(
-          '$index: ${hz.toStringAsFixed(1)} : ${value.toStringAsFixed(2)}',
+        return Row(
+          children: [
+            Expanded(
+              child: SizedBox(),
+            ),
+            // Expanded(
+            //   child: Text(
+            //     '$index: ${hz.toStringAsFixed(1)} : ${value.toStringAsFixed(2)}',
+            //   ),
+            // ),
+            Container(
+              width: 200 + 200 * (value / maxValue),
+              height: 2,
+              color: Colors.red,
+            ),
+          ],
         );
       },
     );
