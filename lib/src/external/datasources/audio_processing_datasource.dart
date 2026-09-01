@@ -3,6 +3,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:data/data.dart' as data;
+import 'package:violin_app/src/domain/dto/entities/detected_note_entity.dart';
+import 'package:violin_app/src/external/services/pitch_class_mapper.dart';
+import 'package:violin_app/src/external/services/pitch_detector.dart';
 
 import '../../domain/dto/entities/detection_config_entity.dart';
 import '../../domain/dto/entities/spectrum_analysis_entity.dart';
@@ -19,71 +22,78 @@ class AudioSampleBuffer {
 
 class AudioProcessingDatasource {
   const AudioProcessingDatasource(
-    this._detectionConfigProvider,
-    this._buffer,
+    this.detectionConfigProvider,
+    this.buffer,
+    this.pitchDetector,
+    this.pitchClassMapper,
   );
 
-  final DetectionConfigProvider _detectionConfigProvider;
-  final AudioSampleBuffer _buffer;
+  final DetectionConfigProvider detectionConfigProvider;
+  final AudioSampleBuffer buffer;
+  final PitchDetector pitchDetector;
+  final PitchClassMapper pitchClassMapper;
 
   Stream<SpectrumAnalysisEntity> get spectrumStream =>
-      _buffer.spectrumController.stream;
+      buffer.spectrumController.stream;
 
   void feed(Uint8List rawData) {
     final bytes = ByteData.sublistView(rawData);
 
     for (var i = 0; i + 1 < bytes.lengthInBytes; i += 2) {
-      _buffer.values.add(data.Complex(bytes.getInt16(i, Endian.little), 0));
+      buffer.values.add(data.Complex(bytes.getInt16(i, Endian.little), 0));
     }
 
-    final config = _detectionConfigProvider.get();
+    final config = detectionConfigProvider.get();
     final sampleSize = config.sampleSize;
 
-    if (_buffer.values.length < sampleSize) {
+    if (buffer.values.length < sampleSize) {
       return;
     }
 
-    final window = _buffer.values.take(sampleSize).toList();
-    _buffer.values.removeRange(0, sampleSize);
+    final window = buffer.values.take(sampleSize).toList();
+    buffer.values.removeRange(0, sampleSize);
 
-    _buffer.spectrumController.add(_analyze(window, sampleSize, config));
-  }
+    final sampleRate = MicrophoneDatasource.sampleRate;
 
-  SpectrumAnalysisEntity _analyze(
-    List<data.Complex> window,
-    int sampleSize,
-    DetectionConfigEntity config,
-  ) {
-    // Hann window: taper the block's edges towards zero so the FFT sees
-    // something closer to a periodic signal instead of an abrupt cutoff.
-    final windowed = [
-      for (var i = 0; i < window.length; i++)
-        window[i] * (0.5 - 0.5 * cos(2 * pi * i / (window.length - 1))),
-    ];
-
-    final maxMagnitude = config.maxMagnitude;
-
-    final spectrum = data
-        .fft(windowed)
-        .take(sampleSize ~/ 2 + 1) // drop the mirrored half
-        .map((value) {
-          final magnitude =
-              sqrt(pow(value.a, 2) + pow(value.b, 2)) / sampleSize;
-
-          return maxMagnitude == null ? magnitude : magnitude / maxMagnitude;
-        })
-        .toList();
-
-    return SpectrumAnalysisEntity(
-      hertzInterval: MicrophoneDatasource.sampleRate / sampleSize,
-      spectrum: spectrum,
-      notes: const [],
+    final frequency = pitchDetector.detectFrequency(
+      rawData,
+      sampleRate,
+      config,
     );
+
+    final entity = SpectrumAnalysisEntity(
+      hertzInterval: sampleRate / sampleSize,
+      spectrum: window.hansTransformation().fftTransformation(
+        sampleSize.toDouble(),
+      ),
+      notes: [if (frequency != null) pitchClassMapper.map(frequency)],
+    );
+
+    buffer.spectrumController.add(entity);
   }
 
   void reset() {
-    _buffer.values.clear();
+    buffer.values.clear();
   }
 
-  Future<void> dispose() => _buffer.spectrumController.close();
+  Future<void> dispose() => buffer.spectrumController.close();
+}
+
+extension on List<data.Complex> {
+  List<data.Complex> hansTransformation() {
+    return [
+      for (var i = 0; i < length; i++)
+        this[i] * (0.5 - 0.5 * cos(2 * pi * i / (length - 1))),
+    ];
+  }
+
+  List<double> fftTransformation(
+    double sampleSize,
+  ) {
+    return data
+        .fft(this)
+        .take(sampleSize ~/ 2 + 1)
+        .map((value) => sqrt(pow(value.a, 2) + pow(value.b, 2)) / sampleSize)
+        .toList();
+  }
 }

@@ -2,8 +2,8 @@ import 'dart:math';
 
 import '../../domain/dto/entities/pitch_class.dart';
 
-class MappedPitch {
-  const MappedPitch({
+class MappedPitchEntity {
+  const MappedPitchEntity({
     required this.pitchClass,
     required this.octave,
     required this.expectedFrequency,
@@ -22,7 +22,7 @@ class PitchClassMapper {
   static const _a4Frequency = 440.0;
   static const _a4MidiNumber = 69;
 
-  MappedPitch map(double frequency) {
+  MappedPitchEntity map(double frequency) {
     final pitchClassCount = PitchClass.values.length;
     final semitonesFromA4 = (12 * (log(frequency / _a4Frequency) / ln2))
         .round();
@@ -33,7 +33,7 @@ class PitchClassMapper {
     final pitchClass = PitchClass.values[midiNumber % pitchClassCount];
     final octave = (midiNumber ~/ pitchClassCount) - 1;
 
-    return MappedPitch(
+    return MappedPitchEntity(
       pitchClass: pitchClass,
       octave: octave,
       expectedFrequency: expectedFrequency,

@@ -1,4 +1,4 @@
-import 'detected_note_entity.dart';
+import '../../../external/services/pitch_class_mapper.dart';
 
 class SpectrumAnalysisEntity {
   const SpectrumAnalysisEntity({
@@ -11,5 +11,5 @@ class SpectrumAnalysisEntity {
 
   final List<double> spectrum;
 
-  final List<DetectedNoteEntity> notes;
+  final List<MappedPitchEntity> notes;
 }
