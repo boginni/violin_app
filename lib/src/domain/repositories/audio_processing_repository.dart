@@ -3,20 +3,8 @@ import 'dart:typed_data';
 
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
-import '../dto/entities/detected_note_entity.dart';
 import '../dto/entities/detection_config_entity.dart';
-
-class SpectrumAnalysisEntity {
-  final double hertzInterval;
-  final List<double> spectrum;
-  final List<DetectedNoteEntity> notes;
-
-  SpectrumAnalysisEntity(
-    this.hertzInterval,
-    this.spectrum,
-    this.notes,
-  );
-}
+import '../dto/entities/spectrum_analysis_entity.dart';
 
 abstract interface class AudioProcessingRepository {
   Future<Result<void>> feed(

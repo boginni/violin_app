@@ -2,10 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:record/record.dart';
 
+import '../../domain/repositories/audio_processing_repository.dart';
 import '../../domain/repositories/device_runtime_repository.dart';
 import '../../domain/repositories/microphone_repository.dart';
-import '../../domain/repositories/note_detection_repository.dart';
 import '../../domain/repositories/shorten_url_repository.dart';
+import '../../external/datasources/audio_processing_datasource.dart';
 import '../../external/datasources/device_runtime_datasource.dart';
 import '../../external/datasources/microphone_datasource.dart';
 import '../../external/wrapper/microphone_recorder.dart';
@@ -13,9 +14,9 @@ import '../../external/datasources/shorten_url_datasource.dart';
 import '../../external/interceptors/dio_failure_handling_interceptor.dart';
 import '../../external/provider/detection_config_provider.dart';
 import '../../external/provider/shorten_url_history_provider.dart';
+import '../../external/repositories/audio_processing_repository_impl.dart';
 import '../../external/repositories/device_runtime_repository_impl.dart';
 import '../../external/repositories/microphone_repository_impl.dart';
-import '../../external/repositories/note_detection_repository_impl.dart';
 import '../../external/repositories/shorten_url_repository_impl.dart';
 import '../../external/services/microphone_capture_transformer.dart';
 import '../../external/services/pitch_class_mapper.dart';
@@ -79,8 +80,14 @@ class AppDependencies {
 
     i.registerFactory(ViolinOpenStringLocator.new);
 
+    i.registerFactory(AudioSampleBuffer.new);
+
+    i.registerFactory(
+      () => AudioProcessingDatasource(i.get(), i.get()),
+    );
+
     i.registerFactory<AudioProcessingRepository>(
-      () => AudioProcessingRepositoryImpl(i.get(), i.get(), i.get(), i.get()),
+      () => AudioProcessingRepositoryImpl(i.get(), i.get()),
     );
   }
 

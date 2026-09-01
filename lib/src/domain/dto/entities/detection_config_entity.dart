@@ -21,9 +21,13 @@ class DetectionConfigEntity {
     double? minFrequency,
     double? maxFrequency,
     double? silenceRmsThreshold,
+    int? sampleSize,
+    double? maxMagnitude,
   }) => DetectionConfigEntity(
     minFrequency: minFrequency ?? this.minFrequency,
     maxFrequency: maxFrequency ?? this.maxFrequency,
     silenceRmsThreshold: silenceRmsThreshold ?? this.silenceRmsThreshold,
+    sampleSize: sampleSize ?? this.sampleSize,
+    maxMagnitude: maxMagnitude ?? this.maxMagnitude,
   );
 }
