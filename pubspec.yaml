@@ -25,6 +25,9 @@ dependencies:
   violin_l10n:
     path: packages/violin_l10n
 
+  violin_shaders:
+    path: packages/violin_shaders
+
   error_handler_with_result:
     path: packages/error_handler_with_result
 
