@@ -1,20 +1,7 @@
 import 'dart:math';
 
+import '../../domain/dto/entities/mapped_pitch_entity.dart';
 import '../../domain/dto/entities/pitch_class.dart';
-
-class MappedPitchEntity {
-  const MappedPitchEntity({
-    required this.pitchClass,
-    required this.octave,
-    required this.expectedFrequency,
-    required this.centsOffset,
-  });
-
-  final PitchClass pitchClass;
-  final int octave;
-  final double expectedFrequency;
-  final double centsOffset;
-}
 
 class PitchClassMapper {
   const PitchClassMapper();

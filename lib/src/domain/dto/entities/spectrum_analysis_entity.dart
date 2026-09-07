@@ -1,4 +1,4 @@
-import '../../../external/services/pitch_class_mapper.dart';
+import 'mapped_pitch_entity.dart';
 
 class SpectrumAnalysisEntity {
   const SpectrumAnalysisEntity({

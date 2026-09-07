@@ -27,7 +27,7 @@ class TunerController {
       return;
     }
 
-    store.state = TunerStoreState.listening(null, const []);
+    store.state = TunerStoreState.listening();
 
     final processingResult = await audioProcessingRepository
         .startAudioProcessing();
@@ -79,17 +79,7 @@ class TunerController {
       if (feedResult.failure.isFatal) {
         feedResult.failure.throwError();
       }
-
-      return;
     }
-
-    final currentState = store.state;
-
-    store.state = TunerStoreState.listening(
-      capture,
-      currentState is TunerStoreListeningState ? currentState.notes : const [],
-      currentState is TunerStoreListeningState ? currentState.spectrum : null,
-    );
   }
 
   void _onSpectrum(Result<SpectrumAnalysisEntity> result) {
@@ -97,13 +87,7 @@ class TunerController {
       return;
     }
 
-    final currentState = store.state;
-
-    store.state = TunerStoreState.listening(
-      currentState is TunerStoreListeningState ? currentState.capture : null,
-      result.success.notes,
-      result.success,
-    );
+    store.state = TunerStoreState.listening(result.success);
   }
 
   Future<void> stop() async {

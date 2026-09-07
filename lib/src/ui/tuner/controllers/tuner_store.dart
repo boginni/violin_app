@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../domain/dto/entities/detected_note_entity.dart';
 import '../../../domain/dto/entities/microphone_capture_entity.dart';
 import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 
@@ -29,9 +28,7 @@ sealed class TunerStoreState {
 
   factory TunerStoreState.idle() = TunerStoreIdleState;
 
-  factory TunerStoreState.listening(
-    MicrophoneCaptureEntity? capture,
-    List<DetectedNoteEntity> notes, [
+  factory TunerStoreState.listening([
     SpectrumAnalysisEntity? spectrum,
   ]) = TunerStoreListeningState;
 
@@ -43,11 +40,7 @@ class TunerStoreIdleState extends TunerStoreState {
 }
 
 class TunerStoreListeningState extends TunerStoreState {
-  const TunerStoreListeningState(this.capture, this.notes, [this.spectrum]);
-
-  final MicrophoneCaptureEntity? capture;
-
-  final List<DetectedNoteEntity> notes;
+  const TunerStoreListeningState([this.spectrum]);
 
   final SpectrumAnalysisEntity? spectrum;
 }

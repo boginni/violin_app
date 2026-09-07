@@ -83,7 +83,7 @@ class AppDependencies {
     i.registerFactory(AudioSampleBuffer.new);
 
     i.registerFactory(
-      () => AudioProcessingDatasource(i.get(), i.get()),
+      () => AudioProcessingDatasource(i.get(), i.get(), i.get(), i.get()),
     );
 
     i.registerFactory<AudioProcessingRepository>(

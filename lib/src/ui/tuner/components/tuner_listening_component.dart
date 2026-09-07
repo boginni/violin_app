@@ -1,93 +1,40 @@
-import 'dart:math';
-import 'dart:typed_data';
-
-import 'package:data/data.dart' as data;
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
-import '../../../domain/dto/entities/detected_note_entity.dart';
-import '../../../domain/dto/entities/microphone_capture_entity.dart';
+import '../../../domain/dto/entities/mapped_pitch_entity.dart';
+import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../../app/extensions/context_extensions.dart';
 import '../pitch_class_label.dart';
-
-class Store {
-  late List<data.Complex> values = [];
-  late List<double> lastSpectrum = List.empty();
-}
-
-final store = Store();
 
 class TunerListeningComponent extends StatelessWidget {
   const TunerListeningComponent({
     super.key,
-    required this.capture,
-    required this.notes,
+    required this.spectrum,
     required this.onStop,
   });
 
-  final MicrophoneCaptureEntity? capture;
-
-  final List<DetectedNoteEntity> notes;
+  final SpectrumAnalysisEntity? spectrum;
 
   final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
-    final currentNote = notes.isEmpty ? null : notes.first;
+    final spectrum = this.spectrum;
 
-    final capture = this.capture;
-
-    if (capture == null) {
+    if (spectrum == null) {
       return Offstage();
     }
 
-    final bytes = ByteData.sublistView(capture.samples);
-
-    final decodedValues = [
-      for (int i = 0; i < bytes.lengthInBytes; i += 2)
-        data.Complex(bytes.getInt16(i, Endian.little), 0),
-    ];
-
-    store.values.addAll(decodedValues);
-
-    final values = store.values;
-
-    final sampleLength = 4096;
-
-    if (values.length >= sampleLength) {
-      final take = values.take(sampleLength).toList();
-      store.values = values.sublist(sampleLength);
-
-      final windowed = [
-        for (int i = 0; i < take.length; i++)
-          take[i] * (0.5 - 0.5 * cos(2 * pi * i / (take.length - 1))),
-      ];
-
-      store.lastSpectrum = data
-          .fft(windowed)
-          .take(sampleLength ~/ 2 + 1)
-          .map(
-            (e) => sqrt(pow(e.a, 2) + pow(e.b, 2)) / sampleLength,
-          )
-          .toList();
-    }
-
-    final relation = (capture.sampleRate / sampleLength);
-
-    // final maxValue = store.lastSpectrum.fold(
-    //   1.0,
-    //   (previousValue, element) =>
-    //       previousValue > element ? previousValue : element,
-    // );
-    // final
+    final notes = spectrum.notes;
+    final currentNote = notes.isEmpty ? null : notes.first;
 
     final pageWidth = MediaQuery.sizeOf(context).width;
 
     return ListView.builder(
-      itemCount: store.lastSpectrum.length,
+      itemCount: spectrum.spectrum.length,
       itemBuilder: (context, index) {
-        final hz = relation * index;
-        final value = store.lastSpectrum[index];
+        final hz = spectrum.hertzInterval * index;
+        final value = spectrum.spectrum[index];
 
         final width = pageWidth * (value / 1000.0);
 
@@ -135,15 +82,15 @@ class TunerListeningComponent extends StatelessWidget {
 class _NoteDetailsComponent extends StatelessWidget {
   const _NoteDetailsComponent({required this.note});
 
-  final DetectedNoteEntity note;
+  final MappedPitchEntity note;
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = note.isInTune
-        ? Colors.green
-        : context.colorScheme.error;
+    final isInTune = note.centsOffset.abs() <= 5;
 
-    final statusText = note.isInTune
+    final statusColor = isInTune ? Colors.green : context.colorScheme.error;
+
+    final statusText = isInTune
         ? context.l10n.tuner_in_tune
         : note.centsOffset < 0
         ? context.l10n.tuner_too_flat
@@ -157,19 +104,11 @@ class _NoteDetailsComponent extends StatelessWidget {
           '${note.pitchClass.label(context)}${note.octave}',
           style: context.textTheme.displayLarge,
         ),
-        Text(
-          context.l10n.tuner_frequency_hz(note.frequency.toStringAsFixed(1)),
-          style: context.textTheme.bodyLarge,
-        ),
         _CentsGaugeComponent(centsOffset: note.centsOffset, color: statusColor),
         Text(
           statusText,
           style: context.textTheme.titleMedium?.copyWith(color: statusColor),
         ),
-        if (note.closestOpenString case final closestOpenString?)
-          Text(
-            context.l10n.tuner_closest_string(closestOpenString.label(context)),
-          ),
       ],
     );
   }

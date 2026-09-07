@@ -3,13 +3,11 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:data/data.dart' as data;
-import 'package:violin_app/src/domain/dto/entities/detected_note_entity.dart';
-import 'package:violin_app/src/external/services/pitch_class_mapper.dart';
-import 'package:violin_app/src/external/services/pitch_detector.dart';
 
-import '../../domain/dto/entities/detection_config_entity.dart';
 import '../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../provider/detection_config_provider.dart';
+import '../services/pitch_class_mapper.dart';
+import '../services/pitch_detector.dart';
 import 'microphone_datasource.dart';
 
 /// Buffers decoded PCM16 samples across [AudioProcessingDatasource.feed]
