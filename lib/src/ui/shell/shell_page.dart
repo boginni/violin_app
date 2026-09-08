@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:violin_app/src/ui/tuner/pages/tuner_page.dart';
 
+import '../spectrum/pages/spectrum_page.dart';
 import 'controller/shell_controller.dart';
 import 'controller/shell_store.dart';
 
@@ -39,8 +39,8 @@ class _ShellPageState extends State<ShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    return TunerPage(
-      controller: controller.tunerController,
+    return SpectrumPage(
+      controller: controller.spectrumController,
     );
   }
 }

@@ -2,8 +2,8 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../shell/shell_routes.dart';
+import '../spectrum/spectrum_routes.dart';
 import '../splash/splash_route.dart';
-import '../tuner/tuner_routes.dart';
 
 class AppRoutes {
   AppRoutes();
@@ -24,7 +24,7 @@ class AppRoutes {
           config: ShellRouteConfig(),
         ),
         CustomGoRoute(
-          config: TunerRouteConfig(),
+          config: SpectrumRouteConfig(),
         ),
       ],
     );

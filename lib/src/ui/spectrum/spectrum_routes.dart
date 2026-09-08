@@ -2,12 +2,12 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
-import 'controllers/tuner_controller.dart';
-import 'controllers/tuner_store.dart';
-import 'pages/tuner_page.dart';
+import 'controllers/spectrum_controller.dart';
+import 'controllers/spectrum_store.dart';
+import 'pages/spectrum_page.dart';
 
-class TunerRouteConfig extends AppRouteConfig {
-  static const basePath = 'tuner';
+class SpectrumRouteConfig extends AppRouteConfig {
+  static const basePath = 'spectrum';
 
   @override
   final fullPath = '/$basePath';
@@ -19,16 +19,17 @@ class TunerRouteConfig extends AppRouteConfig {
 
   @override
   AppRoute getRouteFromParams(Map<String, String> params) {
-    return TunerRoute();
+    return SpectrumRoute();
   }
 }
 
-class TunerRoute extends AppRoute {
-  TunerRoute();
+class SpectrumRoute extends AppRoute {
+  SpectrumRoute();
 
-  late final store = TunerStore();
+  late final store = SpectrumStore();
 
-  late final controller = TunerController(
+  late final controller = SpectrumController(
+    AppDependencies.get(),
     AppDependencies.get(),
     AppDependencies.get(),
     store: store,
@@ -36,12 +37,12 @@ class TunerRoute extends AppRoute {
 
   @override
   String toPath() => Uri(
-    path: '/${TunerRouteConfig.basePath}',
+    path: '/${SpectrumRouteConfig.basePath}',
   ).toString();
 
   @override
   Widget toScreen({Object? extra}) {
-    return TunerPage(
+    return SpectrumPage(
       controller: controller,
     );
   }

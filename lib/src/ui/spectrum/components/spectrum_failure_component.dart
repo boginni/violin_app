@@ -3,8 +3,8 @@ import 'package:violin_l10n/violin_l10n.dart';
 
 import '../../app/extensions/context_extensions.dart';
 
-class TunerFailureComponent extends StatelessWidget {
-  const TunerFailureComponent({
+class SpectrumFailureComponent extends StatelessWidget {
+  const SpectrumFailureComponent({
     super.key,
     required this.message,
     required this.onRetry,
@@ -35,7 +35,7 @@ class TunerFailureComponent extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: Text(context.l10n.tuner_try_again),
+              label: Text(context.l10n.spectrum_try_again),
             ),
           ],
         ),

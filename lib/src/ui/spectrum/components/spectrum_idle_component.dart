@@ -3,8 +3,8 @@ import 'package:violin_l10n/violin_l10n.dart';
 
 import '../../app/extensions/context_extensions.dart';
 
-class TunerIdleComponent extends StatelessWidget {
-  const TunerIdleComponent({
+class SpectrumIdleComponent extends StatelessWidget {
+  const SpectrumIdleComponent({
     super.key,
     required this.onStart,
   });
@@ -24,14 +24,14 @@ class TunerIdleComponent extends StatelessWidget {
             color: context.colorScheme.primary,
           ),
           Text(
-            context.l10n.tuner_listening_hint,
+            context.l10n.spectrum_listening_hint,
             style: context.textTheme.bodyLarge,
             textAlign: .center,
           ),
           FilledButton.icon(
             onPressed: onStart,
             icon: const Icon(Icons.mic),
-            label: Text(context.l10n.tuner_start_listening),
+            label: Text(context.l10n.spectrum_start_listening),
           ),
         ],
       ),

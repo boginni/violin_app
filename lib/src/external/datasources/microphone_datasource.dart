@@ -1,6 +1,6 @@
 import 'package:record/record.dart';
-import 'package:violin_app/src/domain/dto/entities/microphone_capture_entity.dart';
 
+import '../../domain/dto/entities/microphone_capture_entity.dart';
 import '../../domain/dto/entities/microphone_device_entity.dart';
 import '../architecture/microphone_failures.dart';
 import '../wrapper/microphone_recorder.dart';

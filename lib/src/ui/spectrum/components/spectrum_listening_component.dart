@@ -1,20 +1,24 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
 import '../../../domain/dto/entities/mapped_pitch_entity.dart';
 import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../../app/extensions/context_extensions.dart';
+import '../../app/widgets/shader_builder.dart';
 import '../pitch_class_label.dart';
 
-class TunerListeningComponent extends StatelessWidget {
-  const TunerListeningComponent({
+class SpectrumListeningComponent extends StatelessWidget {
+  const SpectrumListeningComponent({
     super.key,
     required this.spectrum,
+    required this.program,
     required this.onStop,
   });
 
   final SpectrumAnalysisEntity? spectrum;
-
+  final FragmentProgram program;
   final VoidCallback onStop;
 
   @override
@@ -29,6 +33,17 @@ class TunerListeningComponent extends StatelessWidget {
     final currentNote = notes.isEmpty ? null : notes.first;
 
     final pageWidth = MediaQuery.sizeOf(context).width;
+
+    // return ExampleShaderDemo();
+
+    return ShaderBuilder(
+      shader: program.fragmentShader(),
+      onBuild: (time, size, shader) {
+        shader.setFloat(0, size.width);
+        shader.setFloat(1, size.height);
+        shader.setFloat(2, time.inMilliseconds / 1000);
+      },
+    );
 
     return ListView.builder(
       itemCount: spectrum.spectrum.length,
@@ -60,7 +75,7 @@ class TunerListeningComponent extends StatelessWidget {
             child: Center(
               child: currentNote == null
                   ? Text(
-                      context.l10n.tuner_listening_hint,
+                      context.l10n.spectrum_listening_hint,
                       style: context.textTheme.titleMedium,
                       textAlign: .center,
                     )
@@ -71,7 +86,7 @@ class TunerListeningComponent extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onStop,
             icon: const Icon(Icons.stop),
-            label: Text(context.l10n.tuner_stop_listening),
+            label: Text(context.l10n.spectrum_stop_listening),
           ),
         ],
       ),
@@ -91,10 +106,10 @@ class _NoteDetailsComponent extends StatelessWidget {
     final statusColor = isInTune ? Colors.green : context.colorScheme.error;
 
     final statusText = isInTune
-        ? context.l10n.tuner_in_tune
+        ? context.l10n.spectrum_in_tune
         : note.centsOffset < 0
-        ? context.l10n.tuner_too_flat
-        : context.l10n.tuner_too_sharp;
+        ? context.l10n.spectrum_too_flat
+        : context.l10n.spectrum_too_sharp;
 
     return Column(
       mainAxisSize: .min,
