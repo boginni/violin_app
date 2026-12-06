@@ -34,5 +34,6 @@
     "pitch_class_g_sharp": "Sol#",
     "pitch_class_a": "Lá",
     "pitch_class_a_sharp": "Lá#",
-    "pitch_class_b": "Si"
+    "pitch_class_b": "Si",
+    "reload": "Recarregar"
 }

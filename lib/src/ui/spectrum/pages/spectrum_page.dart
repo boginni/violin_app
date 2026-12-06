@@ -1,3 +1,4 @@
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
@@ -27,7 +28,11 @@ class _SpectrumPageState extends State<SpectrumPage> {
   @override
   void initState() {
     super.initState();
-    controller.loadPage();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (timeStamp) {
+        controller.init();
+      },
+    );
   }
 
   @override
@@ -42,44 +47,54 @@ class _SpectrumPageState extends State<SpectrumPage> {
       body: ListenableBuilder(
         listenable: store,
         builder: (context, child) {
-          return switch (store.pageState) {
-            SpectrumPageInitialState() => Offstage(),
-            SpectrumPageLoadingState() => const Center(
+          return switch (store.state) {
+            SpectrumStoreInitialState() => const Offstage(),
+            SpectrumStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),
-            SpectrumPageFailureState() => SpectrumFailureComponent(
-              message: context.l10n.unknown_error,
-              onRetry: controller.loadPage,
-            ),
-            SpectrumPagePermissionFailureState() => SpectrumFailureComponent(
-              message: context.l10n.microphone_permission_denied,
-              onRetry: controller.loadPage,
-            ),
-            SpectrumPageSuccessState(:final program) => Stack(
+            SpectrumStoreFailureState(:final failure) =>
+              SpectrumFailureComponent(
+                message: failure is PermissionFailure
+                    ? context.l10n.microphone_permission_denied
+                    : context.l10n.unknown_error,
+                onRetry: controller.init,
+              ),
+            SpectrumStoreIdleState() => Stack(
               children: [
-                switch (store.state) {
-                  SpectrumStoreIdleState() => SpectrumIdleComponent(
-                    onStart: controller.start,
-                  ),
-                  SpectrumStoreListeningState(:final spectrum) =>
-                    SpectrumListeningComponent(
-                      spectrum: spectrum,
-                      program: program,
-                      onStop: controller.stop,
-                    ),
-                  SpectrumStoreFailureState() => throw UnimplementedError(),
-                },
-                FilledButton(
-                  onPressed: () {
-                    controller.loadPage();
-                  },
-                  child: Text('Reload'),
+                SpectrumIdleComponent(
+                  onStart: controller.start,
                 ),
+                _ReloadButton(onPressed: controller.init),
               ],
             ),
+            SpectrumStoreListeningState(:final spectrum, :final program) =>
+              Stack(
+                children: [
+                  SpectrumListeningComponent(
+                    spectrum: spectrum,
+                    program: program,
+                    onStop: controller.stop,
+                  ),
+                  _ReloadButton(onPressed: controller.init),
+                ],
+              ),
           };
         },
       ),
+    );
+  }
+}
+
+class _ReloadButton extends StatelessWidget {
+  const _ReloadButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      child: Text(context.l10n.reload),
     );
   }
 }

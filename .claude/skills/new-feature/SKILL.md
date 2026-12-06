@@ -85,10 +85,20 @@ the template.
 
 11. `controllers/<feature>_store.dart` — `<Feature>Store extends
     ChangeNotifier implements ValueListenable<<Feature>StoreState>` plus a
-    `sealed class <Feature>StoreState` with named factory constructors for
-    each variant the UI needs to render (typically `initial`/`loading`,
+    `sealed class <Feature>StoreState` with named factory constructors, one
+    per **screen** the page shows (typically `initial`/`loading`,
     `failure(Failure)`, `success(<data>)`, and `empty()` if an empty-list state
-    needs distinct UI).
+    needs distinct UI). A state is a screen, not a variant: two states that
+    build the same component are one state, and the difference is data in it.
+    Data lives only in the state where it exists. The store starts in
+    `initial` (`_state = <Feature>StoreState.initial()`); only the controller
+    moves it on. Values that exist in every state are plain fields next to it;
+    a single-screen page has fields only, no sealed state. Constructors (of
+    every class you add) only assign fields and create owned objects in field
+    initializers: no loading, I/O, listeners or `init()` calls. The store also owns every value and controller
+    (`TextEditingController`, `ScrollController`, `FocusNode`…) needed to
+    restore the screen as the user left it, creates them and disposes them in
+    `dispose()`; per-item state goes in nested item stores.
 12. `controllers/<feature>_controller.dart` — plain (`const` if possible)
     class holding the store(s) and the repository interface(s) it needs.
     Intent methods set `store.state = ...` before and after the repository
@@ -100,12 +110,16 @@ the template.
     `initState` schedules `controller.init()` via
     `WidgetsBinding.instance.addPostFrameCallback`; `build` renders via
     `ListenableBuilder(listenable: store /* or Listenable.merge([...]) */)`
-    with an exhaustive `switch (store.state) { ... }`.
+    with an exhaustive `switch (store.state) { ... }`: one component per
+    state, one state per component. The page keeps no
+    variables of its own; validation and reading input happen in the
+    controller, from the store.
 14. `components/<name>_component.dart` — dumb `StatelessWidget`s, one per
     state variant if the page renders a sealed state
     (`<feature>_empty_component.dart`, `..._failure_component.dart`,
     `..._loading_component.dart`, `..._success_component.dart`), taking only
-    primitives/callbacks, no controller/store access.
+    primitives/callbacks (plus store-owned controllers to bind to), no
+    controller/store access.
 15. Use `context.l10n.<key>` for every user-facing string — add the key to
     **both** `packages/violin_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb`
     first.

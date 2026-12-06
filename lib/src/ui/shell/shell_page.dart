@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../spectrum/pages/spectrum_page.dart';
 import 'controller/shell_controller.dart';
-import 'controller/shell_store.dart';
 
 class ShellPage extends StatefulWidget {
   const ShellPage({
@@ -18,24 +17,6 @@ class ShellPage extends StatefulWidget {
 
 class _ShellPageState extends State<ShellPage> {
   ShellController get controller => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        init();
-      },
-    );
-  }
-
-  Future<void> init() async {
-    await Future.delayed(
-      const .new(milliseconds: 250),
-    );
-
-    widget.controller.store.state = const ShellSuccessState();
-  }
 
   @override
   Widget build(BuildContext context) {

@@ -26,8 +26,13 @@ class SpectrumController {
 
   StreamSubscription<Result<SpectrumAnalysisEntity>>? _spectrumSubscription;
 
-  Future<void> loadPage() async {
-    store.pageState = SpectrumPageState.loading();
+  Future<void> init() async {
+    if (store.state is SpectrumStoreListeningState ||
+        store.subscription != null) {
+      await stop();
+    }
+
+    store.state = SpectrumStoreState.loading();
 
     await Future.delayed(Duration(seconds: 1));
 
@@ -36,19 +41,21 @@ class SpectrumController {
     );
 
     if (result.isFailure) {
-      store.pageState = SpectrumPageState.failure(result.failure);
+      store.state = SpectrumStoreState.failure(result.failure);
       return;
     }
 
-    store.pageState = SpectrumPageState.success(result.success);
+    store.state = SpectrumStoreState.idle(result.success);
   }
 
   Future<void> start() async {
-    if (store.state is SpectrumStoreListeningState) {
+    final state = store.state;
+
+    if (state is! SpectrumStoreIdleState) {
       return;
     }
 
-    store.state = SpectrumStoreState.listening();
+    store.state = SpectrumStoreState.listening(state.program);
 
     final processingResult = await audioProcessingRepository
         .startAudioProcessing();
@@ -106,14 +113,18 @@ class SpectrumController {
   }
 
   void _onSpectrum(Result<SpectrumAnalysisEntity> result) {
-    if (result.isFailure) {
+    final state = store.state;
+
+    if (result.isFailure || state is! SpectrumStoreListeningState) {
       return;
     }
 
-    store.state = SpectrumStoreState.listening(result.success);
+    store.state = SpectrumStoreState.listening(state.program, result.success);
   }
 
   Future<void> stop() async {
+    final state = store.state;
+
     await store.subscription?.cancel();
     store.subscription = null;
 
@@ -124,7 +135,9 @@ class SpectrumController {
     final processingResult = await audioProcessingRepository
         .stopAudioProcessing();
 
-    store.state = SpectrumStoreState.idle();
+    if (state is SpectrumStoreListeningState) {
+      store.state = SpectrumStoreState.idle(state.program);
+    }
 
     final failure = captureResult.isFailure
         ? captureResult.failure

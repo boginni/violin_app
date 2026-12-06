@@ -91,22 +91,28 @@ Rules:
 ## State pattern (Store)
 
 ```dart
-class HomeStore extends ChangeNotifier implements ValueListenable<HomeStoreState> {
-  HomeStoreState _state = HomeStoreState.success();
-  HomeStoreState get state => _state;
-  set state(HomeStoreState value) {
+class SpectrumStore extends ChangeNotifier
+    implements ValueListenable<SpectrumStoreState> {
+  SpectrumStoreState _state = SpectrumStoreState.initial();
+  SpectrumStoreState get state => _state;
+  set state(SpectrumStoreState value) {
     _state = value;
     notifyListeners();
   }
   @override
-  HomeStoreState get value => _state;
+  SpectrumStoreState get value => _state;
 }
 
-sealed class HomeStoreState {
-  const HomeStoreState();
-  factory HomeStoreState.loading() = HomeStoreLoadingState;
-  factory HomeStoreState.failure(Failure failure) = HomeStoreFailureState;
-  factory HomeStoreState.success() = HomeStoreSuccessState;
+sealed class SpectrumStoreState {
+  const SpectrumStoreState();
+  factory SpectrumStoreState.initial() = SpectrumStoreInitialState;
+  factory SpectrumStoreState.loading() = SpectrumStoreLoadingState;
+  factory SpectrumStoreState.failure(Failure failure) = SpectrumStoreFailureState;
+  factory SpectrumStoreState.idle(FragmentProgram program) = SpectrumStoreIdleState;
+  factory SpectrumStoreState.listening(
+    FragmentProgram program, [
+    SpectrumAnalysisEntity? spectrum,
+  ]) = SpectrumStoreListeningState;
 }
 ```
 
@@ -115,8 +121,29 @@ sealed class HomeStoreState {
 - The sealed class + factory-constructor-per-variant pattern is deliberate: it
   makes the widget's `switch (store.state) { ... }` exhaustive and
   compiler-checked whenever a variant is added or removed.
+- **A state is a screen, not a variant.** Each state pairs with exactly one
+  component; two states that build the same component are one state, and the
+  difference between them is data in that state (a flag, the `Failure` type).
+  Data lives only in the state where it exists (the `FragmentProgram` only in
+  `idle`/`listening`), so nothing is `late` or nullable waiting for a load.
+- **Every store with states starts in `initial`**; only the controller moves it
+  on (`init()` → `loading` → `success`/`empty`/`failure`).
+- Values that exist whatever the state is are plain fields with
+  `notifyListeners` next to the state. A page with a single screen has fields
+  only and no sealed state.
+- **Constructors run no logic** (stores, controllers, routes, repositories,
+  datasources, widgets): they assign fields and create owned objects in field
+  initializers. Work starts in an explicit method such as `controller.init()`.
 - A page/component that depends on more than one store subscribes with
   `ListenableBuilder(listenable: Listenable.merge([storeA, storeB]), ...)`.
+- The store holds everything needed to restore the screen as the user left
+  it: data, form values, filters, toggles, and the `TextEditingController`s,
+  `ScrollController`s, `AnimationController`s and `FocusNode`s that hold any of
+  it. The store creates them and disposes them in its `dispose()`; pages and
+  components keep no variables of their own. Only a small widget may own a
+  controller that just animates what the store already says (e.g. the `Ticker`
+  in `ShaderBuilder`). Per-item state goes in nested item stores held by the
+  page store. See `CLAUDE.md` → UI feature.
 
 ## Controller
 

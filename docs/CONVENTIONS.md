@@ -15,8 +15,8 @@
 | Dio interceptor | `*Interceptor extends dio.Interceptor` | `DioFailureHandlingInterceptor` |
 | App-specific failure | `*Failure` implementing `Failure`/`TimeoutFailure`/`ClientServerFailure` | `DioClientServerFailure` |
 | UI controller | `*Controller` (plain class, holds Store(s) + repos) | `HomeController` |
-| UI store | `*Store extends ChangeNotifier implements ValueListenable<*StoreState>` | `HomeStore` |
-| UI state | `sealed class *State`/`*StoreState`, factory ctor per variant | `HomeStoreState` |
+| UI store | `*Store extends ChangeNotifier implements ValueListenable<*StoreState>` | `SpectrumStore` |
+| UI state | `sealed class *StoreState`, factory ctor per screen, starts in `initial` | `SpectrumStoreState` |
 | Page | `*Page` (`StatefulWidget`, holds a `controller`) | `HomePage` |
 | Dumb component | `*Component` (`StatelessWidget`, primitives/callbacks only) | `HomeHeaderComponent` |
 | Route config | `*RouteConfig extends AppRouteConfig` | `ShellRouteConfig` |
@@ -43,7 +43,7 @@ lib/src/external/
 lib/src/ui/<feature>/
   controllers/<feature>_controller.dart
   controllers/<feature>_store.dart           (sealed *StoreState lives alongside)
-  components/<name>_component.dart           (one file per state-variant if the
+  components/<name>_component.dart           (one file per state (screen) if the
                                                component renders a sealed state)
   pages/<feature>_page.dart
   <feature>_routes.dart                      (RouteConfig + Route pair)

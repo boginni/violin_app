@@ -8,7 +8,6 @@ import '../home/controllers/shorten_history_store.dart';
 import '../spectrum/controllers/spectrum_controller.dart';
 import '../spectrum/controllers/spectrum_store.dart';
 import 'controller/shell_controller.dart';
-import 'controller/shell_store.dart';
 import 'shell_page.dart';
 
 class ShellRouteConfig extends AppRouteConfig {
@@ -31,14 +30,12 @@ class ShellRouteConfig extends AppRouteConfig {
 class ShellRoute extends AppRoute {
   ShellRoute();
 
-  late final store = ShellStore();
   late final homeStore = HomeStore();
   late final spectrumStore = SpectrumStore();
   late final shortenHistoryStore = ShortenHistoryStore();
 
   late final shellController = ShellController(
     appController: AppDependencies.get(),
-    store: store,
     spectrumController: SpectrumController(
       AppDependencies.get(),
       AppDependencies.get(),

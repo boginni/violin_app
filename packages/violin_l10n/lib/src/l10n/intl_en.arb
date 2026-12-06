@@ -35,5 +35,6 @@
     "pitch_class_g_sharp": "G#",
     "pitch_class_a": "A",
     "pitch_class_a_sharp": "A#",
-    "pitch_class_b": "B"
+    "pitch_class_b": "B",
+    "reload": "Reload"
 }

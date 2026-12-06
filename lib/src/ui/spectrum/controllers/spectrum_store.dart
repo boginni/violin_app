@@ -9,20 +9,12 @@ import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 
 class SpectrumStore extends ChangeNotifier
     implements ValueListenable<SpectrumStoreState> {
-  SpectrumStoreState _state = SpectrumStoreState.idle();
-  SpectrumPageState _pageState = SpectrumPageState.initial();
+  SpectrumStoreState _state = SpectrumStoreState.initial();
 
   SpectrumStoreState get state => _state;
 
   set state(SpectrumStoreState value) {
     _state = value;
-    notifyListeners();
-  }
-
-  SpectrumPageState get pageState => _pageState;
-
-  set pageState(SpectrumPageState value) {
-    _pageState = value;
     notifyListeners();
   }
 
@@ -35,24 +27,28 @@ class SpectrumStore extends ChangeNotifier
 sealed class SpectrumStoreState {
   const SpectrumStoreState();
 
-  factory SpectrumStoreState.idle() = SpectrumStoreIdleState;
+  factory SpectrumStoreState.initial() = SpectrumStoreInitialState;
 
-  factory SpectrumStoreState.listening([
-    SpectrumAnalysisEntity? spectrum,
-  ]) = SpectrumStoreListeningState;
+  factory SpectrumStoreState.loading() = SpectrumStoreLoadingState;
 
   factory SpectrumStoreState.failure(Failure failure) =
       SpectrumStoreFailureState;
+
+  factory SpectrumStoreState.idle(FragmentProgram program) =
+      SpectrumStoreIdleState;
+
+  factory SpectrumStoreState.listening(
+    FragmentProgram program, [
+    SpectrumAnalysisEntity? spectrum,
+  ]) = SpectrumStoreListeningState;
 }
 
-class SpectrumStoreIdleState extends SpectrumStoreState {
-  const SpectrumStoreIdleState();
+class SpectrumStoreInitialState extends SpectrumStoreState {
+  const SpectrumStoreInitialState();
 }
 
-class SpectrumStoreListeningState extends SpectrumStoreState {
-  const SpectrumStoreListeningState([this.spectrum]);
-
-  final SpectrumAnalysisEntity? spectrum;
+class SpectrumStoreLoadingState extends SpectrumStoreState {
+  const SpectrumStoreLoadingState();
 }
 
 class SpectrumStoreFailureState extends SpectrumStoreState {
@@ -61,44 +57,17 @@ class SpectrumStoreFailureState extends SpectrumStoreState {
   final Failure failure;
 }
 
-sealed class SpectrumPageState {
-  const SpectrumPageState();
-
-  factory SpectrumPageState.initial() = SpectrumPageInitialState;
-
-  factory SpectrumPageState.loading() = SpectrumPageLoadingState;
-
-  factory SpectrumPageState.success(FragmentProgram program) =
-      SpectrumPageSuccessState;
-
-  factory SpectrumPageState.failure(Failure failure) = SpectrumPageFailureState;
-
-  factory SpectrumPageState.permissionFailure(Failure failure) =
-      SpectrumPagePermissionFailureState;
-}
-
-class SpectrumPageInitialState extends SpectrumPageState {
-  const SpectrumPageInitialState();
-}
-
-class SpectrumPageLoadingState extends SpectrumPageState {
-  const SpectrumPageLoadingState();
-}
-
-class SpectrumPageSuccessState extends SpectrumPageState {
-  const SpectrumPageSuccessState(this.program);
+class SpectrumStoreIdleState extends SpectrumStoreState {
+  const SpectrumStoreIdleState(this.program);
 
   final FragmentProgram program;
 }
 
-class SpectrumPageFailureState extends SpectrumPageState {
-  const SpectrumPageFailureState(this.failure);
+class SpectrumStoreListeningState extends SpectrumStoreState {
+  const SpectrumStoreListeningState(this.program, [this.spectrum]);
 
-  final Failure failure;
-}
+  final FragmentProgram program;
 
-class SpectrumPagePermissionFailureState extends SpectrumPageState {
-  const SpectrumPagePermissionFailureState(this.failure);
-
-  final Failure failure;
+  // Null until the first analysis window is full: no spectrum yet, same screen.
+  final SpectrumAnalysisEntity? spectrum;
 }
