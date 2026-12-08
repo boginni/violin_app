@@ -1,17 +1,17 @@
 import 'dart:math';
 
-import '../../domain/dto/entities/violin_open_string.dart';
+import '../../domain/dto/entities/violin_open_string_enum.dart';
 
 class ViolinOpenStringLocator {
   const ViolinOpenStringLocator({this.centsTolerance = 35});
 
   final double centsTolerance;
 
-  ViolinOpenString? locate(double frequency) {
-    ViolinOpenString? closest;
+  ViolinOpenStringEnum? locate(double frequency) {
+    ViolinOpenStringEnum? closest;
     var smallestCents = double.infinity;
 
-    for (final string in ViolinOpenString.values) {
+    for (final string in ViolinOpenStringEnum.values) {
       final cents = (1200 * (log(frequency / string.frequency) / ln2)).abs();
 
       if (cents < smallestCents) {

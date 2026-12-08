@@ -17,9 +17,10 @@ conflicts are listed under "Stale template docs".
 Violin App listens to the microphone and shows what is being played: pitch, pitch class,
 the nearest open string, and a live spectrum drawn with fragment shaders.
 - **Capture:** `record`, as PCM16 streams.
-- **Detection:** autocorrelation (`PitchDetector`), mapping to pitch classes
-  (`PitchClassMapper`), and the nearest open string within 35 cents
-  (`ViolinOpenStringLocator`).
+- **Detection:** autocorrelation (`PitchDetector`) and mapping to pitch classes
+  (`PitchClassMapper`) live in `../music_lib/packages/pitch_detection`, shared with the
+  other music apps: change them there, following music_lib's `CLAUDE.md`. The nearest
+  open string within 35 cents (`ViolinOpenStringLocator`) stays here.
 - **Drawing:** shaders in `packages/violin_shaders`.
 - **Platforms:** Windows and Linux (`windows/`, `linux/`). On Linux, `record` captures
   through `parecord`, so the machine needs PulseAudio or PipeWire's `pulseaudio-utils`.
@@ -235,6 +236,8 @@ Every screen must open from its URL alone.
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas).
 - **No `///` doc comments or explanatory comments**, except for something truly
   non-obvious (a measured threshold, a platform quirk, a workaround).
+- Enum types end with `Enum` and live in a file named after them: `PitchClassEnum` in
+  `pitch_class_enum.dart`. Generated code is exempt.
 - Small single-purpose classes; split rather than grow. Prefer `const` constructors and
   immutable state.
 - No `bloc`, `provider`, `riverpod`, `freezed` or `json_serializable`. State is

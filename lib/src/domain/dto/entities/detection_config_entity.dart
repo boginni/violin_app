@@ -1,32 +1,24 @@
+import 'package:pitch_detection/pitch_detection.dart';
+
 class DetectionConfigEntity {
   const DetectionConfigEntity({
-    this.minFrequency = 100,
-    this.maxFrequency = 3500,
-    this.silenceRmsThreshold = 0.02,
+    this.pitchDetection = const PitchDetectionConfigEntity(),
     this.sampleSize = 4096,
     this.maxMagnitude,
   });
 
-  final double minFrequency;
-
-  final double maxFrequency;
-
-  final double silenceRmsThreshold;
+  final PitchDetectionConfigEntity pitchDetection;
 
   final int sampleSize;
 
   final double? maxMagnitude;
 
   DetectionConfigEntity copyWith({
-    double? minFrequency,
-    double? maxFrequency,
-    double? silenceRmsThreshold,
+    PitchDetectionConfigEntity? pitchDetection,
     int? sampleSize,
     double? maxMagnitude,
   }) => DetectionConfigEntity(
-    minFrequency: minFrequency ?? this.minFrequency,
-    maxFrequency: maxFrequency ?? this.maxFrequency,
-    silenceRmsThreshold: silenceRmsThreshold ?? this.silenceRmsThreshold,
+    pitchDetection: pitchDetection ?? this.pitchDetection,
     sampleSize: sampleSize ?? this.sampleSize,
     maxMagnitude: maxMagnitude ?? this.maxMagnitude,
   );

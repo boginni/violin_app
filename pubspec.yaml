@@ -34,6 +34,9 @@ dependencies:
   violin_design_system:
     path: packages/violin_design_system
 
+  pitch_detection:
+    path: ../music_lib/packages/pitch_detection
+
   cupertino_icons: ^1.0.8
   dio: ^5.4.1
   google_fonts: ^8.0.2

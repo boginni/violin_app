@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pitch_detection/pitch_detection.dart';
 import 'package:record/record.dart';
 
 import '../../domain/repositories/audio_processing_repository.dart';
@@ -22,8 +23,6 @@ import '../../external/repositories/microphone_repository_impl.dart';
 import '../../external/repositories/shader_repository_impl.dart';
 import '../../external/repositories/shorten_url_repository_impl.dart';
 import '../../external/services/microphone_capture_transformer.dart';
-import '../../external/services/pitch_class_mapper.dart';
-import '../../external/services/pitch_detector.dart';
 import '../../external/services/violin_open_string_locator.dart';
 import 'controllers/app_store.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:pitch_detection/pitch_detection.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
-import '../../../domain/dto/entities/mapped_pitch_entity.dart';
 import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../../app/extensions/context_extensions.dart';
 import '../../app/widgets/shader_builder.dart';

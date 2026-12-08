@@ -1,4 +1,4 @@
-import 'mapped_pitch_entity.dart';
+import 'package:pitch_detection/pitch_detection.dart';
 
 class SpectrumAnalysisEntity {
   const SpectrumAnalysisEntity({

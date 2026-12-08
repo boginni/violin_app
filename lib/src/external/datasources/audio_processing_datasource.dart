@@ -3,11 +3,10 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:data/data.dart' as data;
+import 'package:pitch_detection/pitch_detection.dart';
 
 import '../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../provider/detection_config_provider.dart';
-import '../services/pitch_class_mapper.dart';
-import '../services/pitch_detector.dart';
 import 'microphone_datasource.dart';
 
 /// Buffers decoded PCM16 samples across [AudioProcessingDatasource.feed]
@@ -56,7 +55,7 @@ class AudioProcessingDatasource {
     final frequency = pitchDetector.detectFrequency(
       rawData,
       sampleRate,
-      config,
+      config.pitchDetection,
     );
 
     final entity = SpectrumAnalysisEntity(
