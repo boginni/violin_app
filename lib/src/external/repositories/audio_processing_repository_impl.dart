@@ -6,15 +6,15 @@ import '../../domain/dto/entities/detection_config_entity.dart';
 import '../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../../domain/repositories/audio_processing_repository.dart';
 import '../datasources/audio_processing_datasource.dart';
-import '../provider/detection_config_provider.dart';
+import '../stores/detection_config_store.dart';
 
 class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   final AudioProcessingDatasource datasource;
-  final DetectionConfigProvider detectionConfigProvider;
+  final DetectionConfigStore detectionConfigStore;
 
   const AudioProcessingRepositoryImpl(
     this.datasource,
-    this.detectionConfigProvider,
+    this.detectionConfigStore,
   );
 
   @override
@@ -35,7 +35,7 @@ class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   @override
   Future<Result<DetectionConfigEntity>> getDetectionConfig() async {
     try {
-      return Result.success(detectionConfigProvider.get());
+      return Result.success(detectionConfigStore.get());
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
@@ -44,7 +44,7 @@ class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   @override
   Future<Result<void>> setDetectionConfig(DetectionConfigEntity config) async {
     try {
-      detectionConfigProvider.set(config);
+      detectionConfigStore.set(config);
 
       return const Result.success();
     } catch (e, s) {

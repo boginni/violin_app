@@ -17,18 +17,15 @@ class SpectrumController {
   final ShaderRepository shaderRepository;
   final SpectrumStore store;
 
-  SpectrumController(
+  const SpectrumController(
     this.microphoneRepository,
     this.audioProcessingRepository,
     this.shaderRepository, {
     required this.store,
   });
 
-  StreamSubscription<Result<SpectrumAnalysisEntity>>? _spectrumSubscription;
-
   Future<void> init() async {
-    if (store.state is SpectrumStoreListeningState ||
-        store.subscription != null) {
+    if (store.isListening || store.subscription != null) {
       await stop();
     }
 
@@ -45,17 +42,20 @@ class SpectrumController {
       return;
     }
 
-    store.state = SpectrumStoreState.idle(result.success);
+    store.state = SpectrumStoreState.success(result.success);
   }
 
   Future<void> start() async {
     final state = store.state;
 
-    if (state is! SpectrumStoreIdleState) {
+    if (state is! SpectrumStoreSuccessState || state.isListening) {
       return;
     }
 
-    store.state = SpectrumStoreState.listening(state.program);
+    store.state = SpectrumStoreState.success(
+      state.program,
+      isListening: true,
+    );
 
     final processingResult = await audioProcessingRepository
         .startAudioProcessing();
@@ -82,8 +82,8 @@ class SpectrumController {
       return;
     }
 
-    await _spectrumSubscription?.cancel();
-    _spectrumSubscription = audioProcessingRepository
+    await store.spectrumSubscription?.cancel();
+    store.spectrumSubscription = audioProcessingRepository
         .getSpectrumStream()
         .listen(
           _onSpectrum,
@@ -115,11 +115,17 @@ class SpectrumController {
   void _onSpectrum(Result<SpectrumAnalysisEntity> result) {
     final state = store.state;
 
-    if (result.isFailure || state is! SpectrumStoreListeningState) {
+    if (result.isFailure ||
+        state is! SpectrumStoreSuccessState ||
+        !state.isListening) {
       return;
     }
 
-    store.state = SpectrumStoreState.listening(state.program, result.success);
+    store.state = SpectrumStoreState.success(
+      state.program,
+      isListening: true,
+      spectrum: result.success,
+    );
   }
 
   Future<void> stop() async {
@@ -128,15 +134,15 @@ class SpectrumController {
     await store.subscription?.cancel();
     store.subscription = null;
 
-    await _spectrumSubscription?.cancel();
-    _spectrumSubscription = null;
+    await store.spectrumSubscription?.cancel();
+    store.spectrumSubscription = null;
 
     final captureResult = await microphoneRepository.stopListening();
     final processingResult = await audioProcessingRepository
         .stopAudioProcessing();
 
-    if (state is SpectrumStoreListeningState) {
-      store.state = SpectrumStoreState.idle(state.program);
+    if (state is SpectrumStoreSuccessState && state.isListening) {
+      store.state = SpectrumStoreState.success(state.program);
     }
 
     final failure = captureResult.isFailure
@@ -152,7 +158,7 @@ class SpectrumController {
 
   void dispose() {
     unawaited(store.subscription?.cancel());
-    unawaited(_spectrumSubscription?.cancel());
+    unawaited(store.spectrumSubscription?.cancel());
   }
 
   Future<Result<DetectionConfigEntity>> getDetectionConfig() =>

@@ -1,7 +1,8 @@
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 
-class MicrophonePermissionDeniedFailure extends Failure
-    implements PermissionFailure {
+import '../../domain/failures/permission_failure.dart';
+
+class MicrophonePermissionDeniedFailure extends Failure with PermissionFailure {
   const MicrophonePermissionDeniedFailure(super.stackTrace);
 
   @override

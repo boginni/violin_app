@@ -24,6 +24,7 @@ class MicrophoneCaptureTransformer
         final window = Uint8List.fromList(
           buffer.sublist(0, windowSizeInBytes),
         );
+
         buffer.removeRange(0, windowSizeInBytes ~/ 2);
 
         yield MicrophoneCaptureEntity(

@@ -3,7 +3,7 @@
 Generated fragment-shader accessor, mirroring `violin_assets` but scoped to
 `.frag` files instead of images.
 
-`lib/src/violin_shaders_shaders.dart` is marked "GENERATED CODE - DO NOT
+`lib/src/violin_shaders_shaders.g.dart` is marked "GENERATED CODE - DO NOT
 MODIFY BY HAND" and is produced by `scripts/generate_sources.dart` from the
 `shaders/` directory. To add a new shader:
 

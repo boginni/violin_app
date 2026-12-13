@@ -6,74 +6,66 @@ import 'package:data/data.dart' as data;
 import 'package:pitch_detection/pitch_detection.dart';
 
 import '../../domain/dto/entities/spectrum_analysis_entity.dart';
-import '../provider/detection_config_provider.dart';
+import '../stores/detection_config_store.dart';
+import '../stores/audio_sample_store.dart';
 import 'microphone_datasource.dart';
-
-/// Buffers decoded PCM16 samples across [AudioProcessingDatasource.feed]
-/// calls until there is enough data to run an FFT window on.
-class AudioSampleBuffer {
-  late final List<data.Complex> values = [];
-  late final spectrumController =
-      StreamController<SpectrumAnalysisEntity>.broadcast();
-}
 
 class AudioProcessingDatasource {
   const AudioProcessingDatasource(
-    this.detectionConfigProvider,
-    this.buffer,
+    this.detectionConfigStore,
+    this.sampleStore,
     this.pitchDetector,
     this.pitchClassMapper,
   );
 
-  final DetectionConfigProvider detectionConfigProvider;
-  final AudioSampleBuffer buffer;
+  final DetectionConfigStore detectionConfigStore;
+  final AudioSampleStore sampleStore;
   final PitchDetector pitchDetector;
-  final PitchClassMapper pitchClassMapper;
+  final PitchClassFormat pitchClassMapper;
 
   Stream<SpectrumAnalysisEntity> get spectrumStream =>
-      buffer.spectrumController.stream;
+      sampleStore.spectrumController.stream;
 
   void feed(Uint8List rawData) {
     final bytes = ByteData.sublistView(rawData);
 
     for (var i = 0; i + 1 < bytes.lengthInBytes; i += 2) {
-      buffer.values.add(data.Complex(bytes.getInt16(i, Endian.little), 0));
+      sampleStore.values.add(data.Complex(bytes.getInt16(i, Endian.little), 0));
     }
 
-    final config = detectionConfigProvider.get();
+    final config = detectionConfigStore.get();
     final sampleSize = config.sampleSize;
 
-    if (buffer.values.length < sampleSize) {
+    if (sampleStore.values.length < sampleSize) {
       return;
     }
 
-    final window = buffer.values.take(sampleSize).toList();
-    buffer.values.removeRange(0, sampleSize);
+    final window = sampleStore.values.take(sampleSize).toList();
 
-    final sampleRate = MicrophoneDatasource.sampleRate;
+    sampleStore.values.removeRange(0, sampleSize);
 
     final frequency = pitchDetector.detectFrequency(
       rawData,
-      sampleRate,
+      microphoneSampleRate,
       config.pitchDetection,
     );
 
     final entity = SpectrumAnalysisEntity(
-      hertzInterval: sampleRate / sampleSize,
+      hertzInterval: microphoneSampleRate / sampleSize,
       spectrum: window.hansTransformation().fftTransformation(
         sampleSize.toDouble(),
       ),
       notes: [if (frequency != null) pitchClassMapper.map(frequency)],
     );
 
-    buffer.spectrumController.add(entity);
+    sampleStore.spectrumController.add(entity);
   }
 
   void reset() {
-    buffer.values.clear();
+    sampleStore.values.clear();
   }
 
-  Future<void> dispose() => buffer.spectrumController.close();
+  Future<void> dispose() => sampleStore.spectrumController.close();
 }
 
 extension on List<data.Complex> {

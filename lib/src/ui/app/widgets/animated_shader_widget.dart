@@ -1,10 +1,11 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-class ShaderBuilder extends StatefulWidget {
-  const ShaderBuilder({
+class AnimatedShaderWidget extends StatefulWidget {
+  const AnimatedShaderWidget({
     super.key,
     required this.shader,
     required this.onBuild,
@@ -15,12 +16,12 @@ class ShaderBuilder extends StatefulWidget {
   final FragmentShader shader;
 
   @override
-  State<ShaderBuilder> createState() => _ShaderBuilderState();
+  State<AnimatedShaderWidget> createState() => _ShaderBuilderState();
 }
 
-class _ShaderBuilderState extends State<ShaderBuilder>
+class _ShaderBuilderState extends State<AnimatedShaderWidget>
     with SingleTickerProviderStateMixin {
-  var elapsedTime = Duration.zero;
+  final elapsedTime = ValueNotifier(Duration.zero);
   late final Ticker ticker;
   @override
   void initState() {
@@ -30,15 +31,14 @@ class _ShaderBuilderState extends State<ShaderBuilder>
   }
 
   void onTick(Duration elapsed) {
-    setState(() {
-      elapsedTime = elapsed;
-    });
+    elapsedTime.value = elapsed;
   }
 
   @override
-  void deactivate() {
-    super.deactivate();
+  void dispose() {
     ticker.dispose();
+    elapsedTime.dispose();
+    super.dispose();
   }
 
   @override
@@ -56,7 +56,7 @@ class _ShaderBuilderState extends State<ShaderBuilder>
 
 class AnimatedColorsPainter extends CustomPainter {
   final FragmentShader shader;
-  final Duration elapsedTime;
+  final ValueListenable<Duration> elapsedTime;
 
   final void Function(Duration duration, Size size, FragmentShader shader)
   onBuild;
@@ -65,12 +65,13 @@ class AnimatedColorsPainter extends CustomPainter {
     this.shader,
     this.elapsedTime,
     this.onBuild,
-  );
+  ) : super(repaint: elapsedTime);
 
   @override
   void paint(Canvas canvas, Size size) {
-    onBuild(elapsedTime, size, shader);
+    onBuild(elapsedTime.value, size, shader);
     final paint = Paint()..shader = shader;
+
     canvas.drawRect(Offset.zero & size, paint);
   }
 

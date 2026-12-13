@@ -7,8 +7,8 @@ description: Scaffold a new local workspace package under packages/ in this Flut
 
 This repo uses a `pubspec.yaml` `workspace: [packages/*]` layout — see
 `docs/PACKAGES.md` at the repo root for what each existing package
-(`custom_go_router`, `error_handler_with_result`, `violin_assets`,
-`violin_design_system`, `violin_l10n`) is responsible for, so you don't duplicate one
+(`violin_assets`, `violin_design_system`, `violin_l10n`, and `custom_go_router` and
+`error_handler_with_result` from `../feature_support_lib`) is responsible for, so you don't duplicate one
 of them by accident.
 
 Ask the user for the package name (snake_case, e.g. `violin_analytics`) and a

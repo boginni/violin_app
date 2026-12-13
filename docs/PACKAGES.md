@@ -2,13 +2,13 @@
 
 The root `pubspec.yaml` declares `workspace: [packages/*]` and depends on each
 via a `path:` dependency. All are `publish_to: 'none'` and use
-`resolution: workspace`, except `error_handler_with_result`, which is written
-to be publishable standalone. Use the `new-package` skill to scaffold a new one
+`resolution: workspace`. `error_handler_with_result` and `custom_go_router` are not
+here: they come from `../feature_support_lib/packages/`, shared with other projects. Use the `new-package` skill to scaffold a new one
 with the same shape.
 
 ## `error_handler_with_result`
 
-The `Result<T>` / `Failure` contract every repository speaks. See
+Shared, from `../feature_support_lib`. The `Result<T>` / `Failure` contract every repository speaks. See
 [docs/ARCHITECTURE.md](ARCHITECTURE.md#result--failure-contract-error_handler_with_result)
 for the full contract and usage rules. Exports `src/result.dart` and
 `src/failure.dart` via its barrel file. Has the most complete README of any
@@ -16,7 +16,7 @@ local package — read it before changing error-handling behavior.
 
 ## `custom_go_router`
 
-Wraps `go_router` with two abstract types (`AppRouteConfig`, `AppRoute`) and a
+Shared, from `../feature_support_lib`. Wraps `go_router` with two abstract types (`AppRouteConfig`, `AppRoute`) and a
 `CustomGoRoute` that bridges them into a real `GoRoute`, plus `BuildContext`
 navigation extensions (`goToRoute`, `pushRoute`, `maybePop`, ...). See
 [docs/ARCHITECTURE.md](ARCHITECTURE.md#routing-custom_go_router--go_router).
@@ -36,7 +36,7 @@ visual atoms belong — feature-specific widgets stay in
 
 ## `violin_assets`
 
-Generated asset accessor. `lib/src/violin_assets_resources.dart` is marked
+Generated asset accessor. `lib/src/violin_assets_resources.g.dart` is marked
 "GENERATED CODE - DO NOT MODIFY BY HAND" and is produced by
 `scripts/generate_sources.dart` from `assets/resources/`. To add a new asset:
 drop the file into `assets/resources/`, re-run the generator script, then
@@ -48,7 +48,7 @@ generated file.
 Localization facade over Flutter's `intl`/ARB codegen. `l10n.yaml` points at
 `lib/src/l10n`, template `intl_en.arb`; `intl_pt.arb` provides pt-BR. Generates
 `lib/src/gen/app_localizations.g.dart`, which app code never imports directly
-— instead use the `context.l10n` extension and the `ViolinL10n` facade
+— instead use the `context.l10n` extension and the exported `AppLocalizations`
 (`localizationsDelegates`, `supportedLocales`) that this package exports. Add a
 new string to **both** ARB files before using it.
 

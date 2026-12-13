@@ -5,14 +5,14 @@ import 'package:record/record.dart';
 
 import '../../domain/dto/entities/microphone_device_entity.dart';
 
-class RecorderWrapper {
-  RecorderWrapper(this._recorder);
+class MicrophoneChannel {
+  MicrophoneChannel(this._recorder);
 
   final AudioRecorder _recorder;
 
   StreamController<Uint8List>? _captureController;
   StreamSubscription<Uint8List>? _rawSubscription;
-  RecordConfig? _activeConfig;
+  int? _activeSampleRate;
   MicrophoneDeviceEntity? _selectedDevice;
 
   Stream<Uint8List>? getCurrentStream() => _captureController?.stream;
@@ -40,11 +40,11 @@ class RecorderWrapper {
     }
   }
 
-  Future<Stream<Uint8List>> start(RecordConfig config) async {
+  Future<Stream<Uint8List>> start({required int sampleRate}) async {
     await _rawSubscription?.cancel();
     await _captureController?.close();
 
-    _activeConfig = config;
+    _activeSampleRate = sampleRate;
     _captureController = StreamController<Uint8List>.broadcast();
 
     await _beginRecording();
@@ -54,24 +54,23 @@ class RecorderWrapper {
 
   Future<void> _beginRecording() async {
     final controller = _captureController;
-    final config = _activeConfig;
+    final sampleRate = _activeSampleRate;
+    final selectedDevice = _selectedDevice;
 
-    if (controller == null || config == null) {
+    if (controller == null || sampleRate == null) {
       return;
     }
 
-    final effectiveConfig = _selectedDevice == null
-        ? config
-        : config.copyWith(
-            device: (
-              value: InputDevice(
-                id: _selectedDevice!.id,
-                label: _selectedDevice!.label,
-              ),
-            ),
-          );
-
-    final stream = await _recorder.startStream(effectiveConfig);
+    final stream = await _recorder.startStream(
+      RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: sampleRate,
+        numChannels: 1,
+        device: selectedDevice == null
+            ? null
+            : InputDevice(id: selectedDevice.id, label: selectedDevice.label),
+      ),
+    );
 
     _rawSubscription = stream.listen(
       controller.add,
@@ -87,6 +86,6 @@ class RecorderWrapper {
 
     await _captureController?.close();
     _captureController = null;
-    _activeConfig = null;
+    _activeSampleRate = null;
   }
 }

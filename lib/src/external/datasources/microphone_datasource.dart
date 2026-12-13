@@ -1,54 +1,48 @@
-import 'package:record/record.dart';
-
 import '../../domain/dto/entities/microphone_capture_entity.dart';
 import '../../domain/dto/entities/microphone_device_entity.dart';
 import '../architecture/microphone_failures.dart';
-import '../wrapper/microphone_recorder.dart';
+import '../wrapper/microphone_channel.dart';
+
+const microphoneSampleRate = 44100;
 
 class MicrophoneDatasource {
-  const MicrophoneDatasource(this._recorder);
+  const MicrophoneDatasource(this._microphoneChannel);
 
-  final RecorderWrapper _recorder;
-
-  static const int sampleRate = 44100;
+  final MicrophoneChannel _microphoneChannel;
 
   Future<Stream<MicrophoneCaptureEntity>> startStream() async {
-    final hasPermission = await _recorder.hasPermission();
+    final hasPermission = await _microphoneChannel.hasPermission();
 
     if (!hasPermission) {
       throw MicrophonePermissionDeniedFailure(StackTrace.current);
     }
 
-    final stream = await _recorder.start(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: sampleRate,
-        numChannels: 1,
-      ),
+    final stream = await _microphoneChannel.start(
+      sampleRate: microphoneSampleRate,
     );
 
     return stream.map(
       (event) => MicrophoneCaptureEntity(
         samples: event,
-        sampleRate: sampleRate,
+        sampleRate: microphoneSampleRate,
       ),
     );
   }
 
   Future<void> stopStream() async {
-    await _recorder.stop();
+    await _microphoneChannel.stop();
   }
 
   Stream<MicrophoneCaptureEntity>? getCurrentStream() =>
-      _recorder.getCurrentStream()?.map(
+      _microphoneChannel.getCurrentStream()?.map(
         (event) => MicrophoneCaptureEntity(
           samples: event,
-          sampleRate: sampleRate,
+          sampleRate: microphoneSampleRate,
         ),
       );
 
   Future<List<MicrophoneDeviceEntity>> listAvailableDevices() async {
-    final devices = await _recorder.listInputDevices();
+    final devices = await _microphoneChannel.listInputDevices();
 
     return devices
         .map(
@@ -59,7 +53,7 @@ class MicrophoneDatasource {
   }
 
   Future<void> selectDevice(MicrophoneDeviceEntity? device) async {
-    await _recorder.selectDevice(
+    await _microphoneChannel.selectDevice(
       device,
     );
   }

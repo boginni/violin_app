@@ -17,7 +17,8 @@ dependencies:
   intl: any
 
   custom_go_router:
-    path: packages/custom_go_router
+    path: ../feature_support_lib/packages/custom_go_router
+  go_router: ^14.8.1
 
   violin_assets:
     path: packages/violin_assets
@@ -29,7 +30,7 @@ dependencies:
     path: packages/violin_shaders
 
   error_handler_with_result:
-    path: packages/error_handler_with_result
+    path: ../feature_support_lib/packages/error_handler_with_result
 
   violin_design_system:
     path: packages/violin_design_system

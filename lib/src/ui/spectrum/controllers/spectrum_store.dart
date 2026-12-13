@@ -19,6 +19,13 @@ class SpectrumStore extends ChangeNotifier
   }
 
   StreamSubscription<MicrophoneCaptureEntity>? subscription;
+  StreamSubscription<Result<SpectrumAnalysisEntity>>? spectrumSubscription;
+
+  bool get isListening {
+    final state = _state;
+
+    return state is SpectrumStoreSuccessState && state.isListening;
+  }
 
   @override
   SpectrumStoreState get value => _state;
@@ -34,13 +41,11 @@ sealed class SpectrumStoreState {
   factory SpectrumStoreState.failure(Failure failure) =
       SpectrumStoreFailureState;
 
-  factory SpectrumStoreState.idle(FragmentProgram program) =
-      SpectrumStoreIdleState;
-
-  factory SpectrumStoreState.listening(
-    FragmentProgram program, [
+  factory SpectrumStoreState.success(
+    FragmentProgram program, {
+    bool isListening,
     SpectrumAnalysisEntity? spectrum,
-  ]) = SpectrumStoreListeningState;
+  }) = SpectrumStoreSuccessState;
 }
 
 class SpectrumStoreInitialState extends SpectrumStoreState {
@@ -57,17 +62,17 @@ class SpectrumStoreFailureState extends SpectrumStoreState {
   final Failure failure;
 }
 
-class SpectrumStoreIdleState extends SpectrumStoreState {
-  const SpectrumStoreIdleState(this.program);
+class SpectrumStoreSuccessState extends SpectrumStoreState {
+  const SpectrumStoreSuccessState(
+    this.program, {
+    this.isListening = false,
+    this.spectrum,
+  });
 
   final FragmentProgram program;
-}
 
-class SpectrumStoreListeningState extends SpectrumStoreState {
-  const SpectrumStoreListeningState(this.program, [this.spectrum]);
+  final bool isListening;
 
-  final FragmentProgram program;
-
-  // Null until the first analysis window is full: no spectrum yet, same screen.
+  /// Null until the first analysis window is full: no spectrum yet, same screen.
   final SpectrumAnalysisEntity? spectrum;
 }

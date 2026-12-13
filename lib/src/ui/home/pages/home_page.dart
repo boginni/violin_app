@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
 import '../../../domain/dto/entities/shortened_url_entity.dart';
-import '../../spectrum/spectrum_routes.dart';
+import '../../spectrum/spectrum_route.dart';
 import '../components/home_header_component.dart';
 import '../components/shorten_history/shorten_history_empty_component.dart';
 import '../components/shorten_history/shorten_history_failure_component.dart';
@@ -46,6 +46,7 @@ class _HomePageState extends State<HomePage> {
 
   void onShortenUrl() {
     final isValid = store.formKey.currentState?.validate() ?? false;
+
     if (isValid) {
       controller.shortenUrl(store.urlController.text);
     }
@@ -139,6 +140,7 @@ class _HomePageState extends State<HomePage> {
                         validator: urlValidator,
                         failureErrorText: failureToString(failure),
                       ),
+                    HomeStoreInitialState() ||
                     HomeStoreSuccessState() => HomeHeaderComponent(
                       formKey: store.formKey,
                       urlController: store.urlController,
@@ -161,6 +163,7 @@ class _HomePageState extends State<HomePage> {
               ShortenHistoryStoreSuccessState(:final entities) =>
                 ShortenHistoryComponent(
                   entities: entities,
+                  faviconProxyUrl: controller.environment.faviconProxy,
                   onTap: onTapEntity,
                 ),
               ShortenHistoryStoreEmptyState() =>

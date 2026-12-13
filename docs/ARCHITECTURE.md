@@ -142,7 +142,7 @@ sealed class SpectrumStoreState {
   it. The store creates them and disposes them in its `dispose()`; pages and
   components keep no variables of their own. Only a small widget may own a
   controller that just animates what the store already says (e.g. the `Ticker`
-  in `ShaderBuilder`). Per-item state goes in nested item stores held by the
+  in `AnimatedShaderWidget`). Per-item state goes in nested item stores held by the
   page store. See `CLAUDE.md` → UI feature.
 
 ## Controller

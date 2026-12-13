@@ -1,7 +1,8 @@
-import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:flutter/material.dart';
 import 'package:violin_l10n/violin_l10n.dart';
 
+import '../../../domain/failures/permission_failure.dart';
+import '../components/reload_button.dart';
 import '../components/spectrum_failure_component.dart';
 import '../components/spectrum_idle_component.dart';
 import '../components/spectrum_listening_component.dart';
@@ -59,42 +60,26 @@ class _SpectrumPageState extends State<SpectrumPage> {
                     : context.l10n.unknown_error,
                 onRetry: controller.init,
               ),
-            SpectrumStoreIdleState() => Stack(
+            SpectrumStoreSuccessState(isListening: false) => Stack(
               children: [
                 SpectrumIdleComponent(
                   onStart: controller.start,
                 ),
-                _ReloadButton(onPressed: controller.init),
+                ReloadButton(onPressed: controller.init),
               ],
             ),
-            SpectrumStoreListeningState(:final spectrum, :final program) =>
-              Stack(
-                children: [
-                  SpectrumListeningComponent(
-                    spectrum: spectrum,
-                    program: program,
-                    onStop: controller.stop,
-                  ),
-                  _ReloadButton(onPressed: controller.init),
-                ],
-              ),
+            SpectrumStoreSuccessState(:final spectrum, :final program) => Stack(
+              children: [
+                SpectrumListeningComponent(
+                  spectrum: spectrum,
+                  program: program,
+                ),
+                ReloadButton(onPressed: controller.init),
+              ],
+            ),
           };
         },
       ),
-    );
-  }
-}
-
-class _ReloadButton extends StatelessWidget {
-  const _ReloadButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      child: Text(context.l10n.reload),
     );
   }
 }

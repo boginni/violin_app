@@ -88,13 +88,12 @@ chosen from `failure is PermissionFailure`; the listening-time failure that thre
 `ShellStore` (single screen, states nobody switched on) were removed;
 `SplashController.init()` replaces the page's call into `appController`.
 
-### 1. `HomeStore` starts in `success` and has three states for one screen
+### 1. `HomeStore` has several states for one screen
 
 - **Files:** `lib/src/ui/home/controllers/home_store.dart`,
   `lib/src/ui/home/controllers/home_controller.dart`,
   `lib/src/ui/home/pages/home_page.dart`.
-- **What's wrong:** `HomeStoreState` starts in `success` (meaning "form ready"), and
-  `loading`, `failure` and `success` all build `HomeHeaderComponent` with a flag or
+- **What's wrong:** `HomeStoreState` starts in `initial`, and `loading`, `failure` and `success` all build `HomeHeaderComponent` with a flag or
   an error text. By the rule they are one screen.
 - **Suggested refactor:** the header is a single screen, so `HomeStore` drops its
   sealed state for plain fields (`isLoading`, `Failure? failure`) next to
@@ -112,14 +111,14 @@ chosen from `failure is PermissionFailure`; the listening-time failure that thre
   Confirm with the user; the alternative is a `starting(program)` state with its
   own component.
 
-### 3. `SpectrumController` is not `const` and holds `_spectrumSubscription`
+### 3. `SpectrumStore` holds `spectrumSubscription`
 
 - Already refactor-map item 2 and 0001 item 3; untouched here. Its constructor runs
   no logic, so it doesn't break this rule.
 
 ### Checked and compliant
 
-- Constructors in `external/` (datasources, repositories, `RecorderWrapper`, DSP
-  classes, `AudioSampleBuffer`), routes (`late final` fields only), `AppRoutes`,
+- Constructors in `external/` (datasources, repositories, `MicrophoneChannel`, DSP
+  classes, `AudioSampleStore`), routes (`late final` fields only), `AppRoutes`,
   `AppStore`, `ShortenHistoryStore` (starts in `initial`, one component per state).
 - `AppStore`: plain fields only (`themeMode`, `locale`), no sealed state.

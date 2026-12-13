@@ -1,6 +1,6 @@
 import '../../domain/dto/entities/detection_config_entity.dart';
 
-class DetectionConfigProvider {
+class DetectionConfigStore {
   DetectionConfigEntity _config = const DetectionConfigEntity();
 
   DetectionConfigEntity get() => _config;

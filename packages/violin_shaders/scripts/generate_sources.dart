@@ -7,7 +7,7 @@ void main() {
   const outputDir = 'lib';
   const srcDir = '$outputDir/src';
   const className = 'ViolinShadersShaders';
-  const dartFileName = 'violin_shaders_shaders.dart';
+  const dartFileName = 'violin_shaders_shaders.g.dart';
 
   final dir = Directory(shaderDir);
   if (!dir.existsSync()) {
@@ -56,10 +56,7 @@ void main() {
 
     variables.add(variableName);
 
-    final shaderPath = file.path
-        .replaceAll(r'\', '/')
-        .split('shaders/')
-        .last;
+    final shaderPath = file.path.replaceAll(r'\', '/').split('shaders/').last;
     buffer.writeln(
       "  static const String $variableName = '\$_prefix/shaders/$shaderPath';",
     );
@@ -80,7 +77,8 @@ void main() {
 
   // 3. Generate violin_shaders.dart (the barrel file)
   final barrelBuffer = StringBuffer();
-  barrelBuffer.writeln('// GENERATED CODE - DO NOT MODIFY BY HAND');
+  barrelBuffer.writeln('/// GENERATED CODE - DO NOT MODIFY BY HAND');
+  barrelBuffer.writeln('library;\n');
   barrelBuffer.writeln("export 'src/$dartFileName';");
 
   File(

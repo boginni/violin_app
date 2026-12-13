@@ -18,7 +18,7 @@ Violin App listens to the microphone and shows what is being played: pitch, pitc
 the nearest open string, and a live spectrum drawn with fragment shaders.
 - **Capture:** `record`, as PCM16 streams.
 - **Detection:** autocorrelation (`PitchDetector`) and mapping to pitch classes
-  (`PitchClassMapper`) live in `../music_lib/packages/pitch_detection`, shared with the
+  (`PitchClassFormat`) live in `../music_lib/packages/pitch_detection`, shared with the
   other music apps: change them there, following music_lib's `CLAUDE.md`. The nearest
   open string within 35 cents (`ViolinOpenStringLocator`) stays here.
 - **Drawing:** shaders in `packages/violin_shaders`.
@@ -33,7 +33,7 @@ Domain vocabulary is **English**, with music and violin terms (`pitch`, `pitch c
 ```bash
 flutter pub get
 cd packages/violin_l10n && flutter gen-l10n   # needed before analyze: the generated file isn't committed
-flutter analyze                 # after gen-l10n: 2 warnings in spectrum_listening_component.dart (dead code, unused `hz`)
+dart analyze                    # after gen-l10n; also runs architecture_lints
 flutter test                    # there is no test/ folder yet; only packages/violin_design_system has tests
 flutter run
 ```
@@ -41,7 +41,7 @@ flutter run
 `.puro.json` pins the Flutter environment (`stable`) for the puro version manager. If
 `flutter` resolves to another SDK, use `puro flutter …`.
 
-Verify every change with `flutter analyze` and the tests; say when a change isn't
+Verify every change with `dart analyze` (`flutter analyze` leaves out `architecture_lints`) and the tests; say when a change isn't
 exercised by tests.
 
 ## Real-time audio comes first
@@ -78,7 +78,7 @@ test/src/              mirrors lib/src/
 - `domain` never imports `external/`, `ui/`, Flutter or `dio`.
 - `external` implements domain contracts and is the only layer touching SDKs and I/O
   (`record`, `dio`, shader loading, files). Static or singleton SDK calls go behind a
-  class (`RecorderWrapper`).
+  class (`MicrophoneChannel`).
 - Platform checks and `dart:io` types never leak into `domain` or `ui`.
 - Constructor parameters are interface types, never `*Impl`.
 
@@ -134,7 +134,7 @@ Layout per feature: `ui/<feature>/<feature>_routes.dart`, `controllers/`, `pages
 - **Constructors run no logic**, in any class (stores, controllers, routes,
   repositories, datasources, wrappers, DSP classes, widgets): they only assign
   fields and create the objects the class owns in field initializers (a store's
-  `TextEditingController`, `AudioSampleBuffer`'s `StreamController`). No loading,
+  `TextEditingController`, `AudioSampleStore`'s `StreamController`). No loading,
   I/O, subscriptions, listeners, `init()` calls, computation or branching; that
   starts in an explicit method (`controller.init()`, called by the page after the
   first frame; `startAudioProcessing()`).
@@ -146,7 +146,7 @@ Layout per feature: `ui/<feature>/<feature>_routes.dart`, `controllers/`, `pages
   pages and components keep no variables of their own. Judge by effect, not by type:
   "it's a controller" doesn't make it plumbing.
 - **A small widget may keep a controller that only animates what the store already
-  says.** `ShaderBuilder` may own the `Ticker` that advances shader time, and a stop
+  says.** `AnimatedShaderWidget` may own the `Ticker` that advances shader time, and a stop
   button's expand `AnimationController` can live in the button, as long as
   `isListening` or `isExpanded` is in the store.
 - **Per-item state goes in nested stores.** A page store (or its success state) holds
@@ -182,33 +182,35 @@ Every screen must open from its URL alone.
 
 ### Dependency injection
 
-- Register datasources and repositories in `AppDependencies._init`, grouped with `// --`
-  separators: `registerFactory<Interface>(() => Impl(i.get(), ...))`. Never register
+- Register datasources and repositories in `AppDependencies._registerAll`: `registerFactory<Interface>(() => Impl(i.get(), ...))`. Never register
   controllers or stores (except the app-wide `AppStore`); routes build those.
 - Something process-wide (the recorder, the detection config) is a singleton with a
-  one-line comment saying why.
+  one-line `///` saying why.
 - **Only routes use the service locator.** Locator-resolved dependencies are positional
   and typed by interface. Everything the caller builds is `required` named.
-- Configuration is compile time only, through `Environment` (`String/bool.fromEnvironment`)
+- Configuration is compile time only, through `EnvironmentSettings` (`String/bool.fromEnvironment`)
   fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.
 
 ### Workspace packages (`packages/`)
 
 | Package | Holds | Depends on |
 | --- | --- | --- |
-| `error_handler_with_result` | `Result<T>`, `Failure` hierarchy | — |
-| `custom_go_router` | Typed routes over `go_router` | — |
 | `violin_l10n` | Strings (`.arb`) and `context.l10n` | — |
 | `violin_assets` | Images, fonts and other assets | — |
 | `violin_design_system` | Design-system widgets | `violin_assets` |
 | `violin_shaders` | Fragment shaders and their generated path constants | — |
+
+`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy) and `custom_go_router`
+(typed routes over `go_router`) come from `../feature_support_lib/packages/`, by path,
+shared with other projects. Don't change them from here: that repository has its own
+`CLAUDE.md`.
 
 - A package never imports the app or another package's `lib/src`. Edges go only along
   the table.
 - Each package is complete: its own `pubspec.yaml` (`resolution: workspace`),
   `README.md`, `CHANGELOG.md` and barrel file. Most packages still lack a `CHANGELOG.md`;
   add one when touching them.
-- `violin_shaders/lib/src/violin_shaders_shaders.dart` is generated by
+- `violin_shaders/lib/src/violin_shaders_shaders.g.dart` is generated by
   `packages/violin_shaders/scripts/generate_sources.dart`. Re-run the script after
   adding a shader; never edit the file by hand.
 - **Strings:** UI text goes in both `intl_en.arb` and `intl_pt.arb` and is used through
@@ -234,8 +236,9 @@ Every screen must open from its URL alone.
 ## Code style
 
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas).
-- **No `///` doc comments or explanatory comments**, except for something truly
+- **No comments**, except `// BUG:`, `// TODO:` and `// REFACTOR:`, and `///` before a declaration for something truly
   non-obvious (a measured threshold, a platform quirk, a workaround).
+- `dart analyze` also runs `architecture_lints` (`../feature_support_lib`, its README lists every rule): new code follows them.
 - Enum types end with `Enum` and live in a file named after them: `PitchClassEnum` in
   `pitch_class_enum.dart`. Generated code is exempt.
 - Small single-purpose classes; split rather than grow. Prefer `const` constructors and
@@ -258,7 +261,6 @@ Every screen must open from its URL alone.
 2. **Spectrum:**
    - capture and analysis are composed in one repository, which owns both
      subscriptions;
-   - `SpectrumController` becomes `const`;
    - `SpectrumStore` loses `subscription`;
    - the `Future.delayed(1 s)` in `SpectrumController.init` goes.
 3. **Tests:** create `test/src/`, starting with the DSP classes.
@@ -266,8 +268,8 @@ Every screen must open from its URL alone.
 5. **Warnings:** the 2 in `spectrum_listening_component.dart`.
 6. **State in stores** (`docs/harness/pending-fixes.md`, 0001): form validation and
    input reading move out of `HomePage`; `HomeStore` disposes its `urlController`.
-7. **Store states** (`docs/harness/pending-fixes.md`, 0002): `HomeStore` starts in
-   `success` and its three states build the same `HomeHeaderComponent`. Closed by
+7. **Store states** (`docs/harness/pending-fixes.md`, 0002): `HomeStore`'s
+   states build the same `HomeHeaderComponent`. Closed by
    item 1 if the home feature goes first.
 
 ## Stale template docs
@@ -316,7 +318,6 @@ SoundFont piano) and this violin app. They keep validating the same pieces:
 - spectra;
 - the same architecture and workspace packages.
 
-`error_handler_with_result` and `custom_go_router` are already copies shared with
-music_transcriber. When one of these pieces is changed here, keep it easy to lift into a
+When one of these pieces is changed here, keep it easy to lift into a
 shared package later: no app imports inside it, and a constructor-injected interface.
 Don't create the shared package unasked; point out when one would fit.
