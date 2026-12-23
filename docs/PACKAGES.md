@@ -3,12 +3,12 @@
 The root `pubspec.yaml` declares `workspace: [packages/*]` and depends on each
 via a `path:` dependency. All are `publish_to: 'none'` and use
 `resolution: workspace`. `error_handler_with_result` and `custom_go_router` are not
-here: they come from `../feature_support_lib/packages/`, shared with other projects. Use the `new-package` skill to scaffold a new one
+here: they come from `../support_lib/packages/`, shared with other projects. Use the `new-package` skill to scaffold a new one
 with the same shape.
 
 ## `error_handler_with_result`
 
-Shared, from `../feature_support_lib`. The `Result<T>` / `Failure` contract every repository speaks. See
+Shared, from `../support_lib`. The `Result<T>` / `Failure` contract every repository speaks. See
 [docs/ARCHITECTURE.md](ARCHITECTURE.md#result--failure-contract-error_handler_with_result)
 for the full contract and usage rules. Exports `src/result.dart` and
 `src/failure.dart` via its barrel file. Has the most complete README of any
@@ -16,7 +16,7 @@ local package — read it before changing error-handling behavior.
 
 ## `custom_go_router`
 
-Shared, from `../feature_support_lib`. Wraps `go_router` with two abstract types (`AppRouteConfig`, `AppRoute`) and a
+Shared, from `../support_lib`. Wraps `go_router` with two abstract types (`AppRouteConfig`, `AppRoute`) and a
 `CustomGoRoute` that bridges them into a real `GoRoute`, plus `BuildContext`
 navigation extensions (`goToRoute`, `pushRoute`, `maybePop`, ...). See
 [docs/ARCHITECTURE.md](ARCHITECTURE.md#routing-custom_go_router--go_router).

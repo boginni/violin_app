@@ -71,8 +71,9 @@ class _ExampleShaderDemoState extends State<ExampleShaderWidget>
   }
 }
 
-/// The uniforms follow the order `example.frag` declares them:
-/// `iResolution.x`, `iResolution.y` and `iTime`.
+/// A painter setting [shader] uniforms in the order `example.frag` declares.
+///
+/// The [shader] floats are `iResolution.x`, `iResolution.y` and `iTime` ([time]).
 class AnimatedColorsPainter extends CustomPainter {
   final ui.FragmentShader shader;
   final double time;

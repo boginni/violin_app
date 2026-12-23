@@ -201,7 +201,7 @@ Every screen must open from its URL alone.
 | `violin_shaders` | Fragment shaders and their generated path constants | — |
 
 `error_handler_with_result` (`Result<T>`, the `Failure` hierarchy) and `custom_go_router`
-(typed routes over `go_router`) come from `../feature_support_lib/packages/`, by path,
+(typed routes over `go_router`) come from `../support_lib/packages/`, by path,
 shared with other projects. Don't change them from here: that repository has its own
 `CLAUDE.md`.
 
@@ -238,7 +238,7 @@ shared with other projects. Don't change them from here: that repository has its
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas).
 - **No comments**, except `// BUG:`, `// TODO:` and `// REFACTOR:`, and `///` before a declaration for something truly
   non-obvious (a measured threshold, a platform quirk, a workaround).
-- `dart analyze` also runs `architecture_lints` (`../feature_support_lib`, its README lists every rule): new code follows them.
+- `dart analyze` also runs `architecture_lints` (`../support_lib`, its README lists every rule): new code follows them.
 - Enum types end with `Enum` and live in a file named after them: `PitchClassEnum` in
   `pitch_class_enum.dart`. Generated code is exempt.
 - Small single-purpose classes; split rather than grow. Prefer `const` constructors and

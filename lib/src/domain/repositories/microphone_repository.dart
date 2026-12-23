@@ -10,7 +10,7 @@ abstract interface class MicrophoneRepository {
 
   Future<Result<void>> stopListening();
 
-  Result<Stream<MicrophoneCaptureEntity>?> getCurrentStream();
+  Future<Result<Stream<MicrophoneCaptureEntity>?>> getCurrentStream();
 
   Future<Result<List<MicrophoneDeviceEntity>>> getAvailableDevices();
 

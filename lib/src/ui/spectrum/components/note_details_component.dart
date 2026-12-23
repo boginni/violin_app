@@ -17,11 +17,11 @@ class NoteDetailsComponent extends StatelessWidget {
 
     final statusColor = isInTune ? Colors.green : context.colorScheme.error;
 
-    final statusText = isInTune
-        ? context.l10n.spectrum_in_tune
-        : note.centsOffset < 0
+    final offTuneText = note.centsOffset < 0
         ? context.l10n.spectrum_too_flat
         : context.l10n.spectrum_too_sharp;
+
+    final statusText = isInTune ? context.l10n.spectrum_in_tune : offTuneText;
 
     return Column(
       mainAxisSize: .min,

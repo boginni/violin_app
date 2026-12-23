@@ -35,7 +35,7 @@ class MicrophoneRepositoryImpl implements MicrophoneRepository {
   }
 
   @override
-  Result<Stream<MicrophoneCaptureEntity>?> getCurrentStream() {
+  Future<Result<Stream<MicrophoneCaptureEntity>?>> getCurrentStream() async {
     try {
       final pcmStream = datasource.getCurrentStream();
 

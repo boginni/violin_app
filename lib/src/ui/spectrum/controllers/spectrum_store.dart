@@ -73,6 +73,6 @@ class SpectrumStoreSuccessState extends SpectrumStoreState {
 
   final bool isListening;
 
-  /// Null until the first analysis window is full: no spectrum yet, same screen.
+  /// The latest [SpectrumAnalysisEntity], null until the first window is full.
   final SpectrumAnalysisEntity? spectrum;
 }

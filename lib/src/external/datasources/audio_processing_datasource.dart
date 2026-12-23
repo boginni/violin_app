@@ -33,7 +33,7 @@ class AudioProcessingDatasource {
       sampleStore.values.add(data.Complex(bytes.getInt16(i, Endian.little), 0));
     }
 
-    final config = detectionConfigStore.get();
+    final config = detectionConfigStore.config;
     final sampleSize = config.sampleSize;
 
     if (sampleStore.values.length < sampleSize) {

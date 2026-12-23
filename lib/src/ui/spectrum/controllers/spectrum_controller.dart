@@ -115,17 +115,15 @@ class SpectrumController {
   void _onSpectrum(Result<SpectrumAnalysisEntity> result) {
     final state = store.state;
 
-    if (result.isFailure ||
-        state is! SpectrumStoreSuccessState ||
-        !state.isListening) {
-      return;
-    }
+    final isListening = state is SpectrumStoreSuccessState && state.isListening;
 
-    store.state = SpectrumStoreState.success(
-      state.program,
-      isListening: true,
-      spectrum: result.success,
-    );
+    if (result.isSuccess && isListening) {
+      store.state = SpectrumStoreState.success(
+        state.program,
+        isListening: true,
+        spectrum: result.success,
+      );
+    }
   }
 
   Future<void> stop() async {
@@ -145,14 +143,16 @@ class SpectrumController {
       store.state = SpectrumStoreState.success(state.program);
     }
 
-    final failure = captureResult.isFailure
-        ? captureResult.failure
-        : processingResult.isFailure
+    final processingFailure = processingResult.isFailure
         ? processingResult.failure
         : null;
 
-    if (failure != null && failure.isFatal) {
-      failure.throwError();
+    final stopFailure = captureResult.isFailure
+        ? captureResult.failure
+        : processingFailure;
+
+    if (stopFailure != null && stopFailure.isFatal) {
+      stopFailure.throwError();
     }
   }
 

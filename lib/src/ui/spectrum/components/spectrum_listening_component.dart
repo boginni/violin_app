@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../domain/dto/entities/spectrum_analysis_entity.dart';
 import '../../app/widgets/animated_shader_widget.dart';
 
-/// TODO: choose what to draw while listening. `SpectrumBarsComponent` and
-/// `SpectrumNoteComponent` are the two drafts that are not on screen.
+// TODO: choose what to draw while listening. `SpectrumBarsComponent` and
+// `SpectrumNoteComponent` are the two drafts that are not on screen.
 class SpectrumListeningComponent extends StatelessWidget {
   const SpectrumListeningComponent({
     super.key,

@@ -13,7 +13,7 @@ class MicrophoneDatasource {
   Future<Stream<MicrophoneCaptureEntity>> startStream() async {
     final hasPermission = await _microphoneChannel.hasPermission();
 
-    if (!hasPermission) {
+    if (hasPermission == false) {
       throw MicrophonePermissionDeniedFailure(StackTrace.current);
     }
 

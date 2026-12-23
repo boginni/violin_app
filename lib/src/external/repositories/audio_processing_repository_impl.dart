@@ -35,7 +35,7 @@ class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   @override
   Future<Result<DetectionConfigEntity>> getDetectionConfig() async {
     try {
-      return Result.success(detectionConfigStore.get());
+      return Result.success(detectionConfigStore.config);
     } catch (e, s) {
       return Result.failureFromCatch(e, s);
     }
@@ -44,7 +44,7 @@ class AudioProcessingRepositoryImpl implements AudioProcessingRepository {
   @override
   Future<Result<void>> setDetectionConfig(DetectionConfigEntity config) async {
     try {
-      detectionConfigStore.set(config);
+      detectionConfigStore.config = config;
 
       return const Result.success();
     } catch (e, s) {
